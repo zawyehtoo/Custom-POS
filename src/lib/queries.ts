@@ -1,0 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
+import type { Paginated, RoleDto, StoreDto } from "@zawyehtoo/shared";
+import { api } from "./api";
+
+/** All stores the user can see (small list), including archived ones. */
+export const useStores = () =>
+  useQuery({
+    queryKey: ["stores", "all"],
+    queryFn: () => api<Paginated<StoreDto>>("/stores", { query: { pageSize: 200 } }).then((r) => r.data),
+  });
+
+export const useRoles = () =>
+  useQuery({ queryKey: ["roles"], queryFn: () => api<RoleDto[]>("/roles"), staleTime: Infinity });

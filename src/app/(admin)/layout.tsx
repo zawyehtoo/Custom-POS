@@ -1,0 +1,110 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Building2, Home, KeyRound, Loader2, LogOut, Menu, Settings, ShieldCheck, Users } from "lucide-react";
+import type { PermissionKey } from "@zawyehtoo/shared";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useAuth } from "@/lib/auth";
+import { cn } from "@/lib/utils";
+
+const NAV: { href: string; label: string; icon: typeof Home; permission?: PermissionKey[] }[] = [
+  { href: "/", label: "Home", icon: Home },
+  { href: "/stores", label: "Stores", icon: Building2, permission: ["store.view"] },
+  { href: "/employees", label: "Employees", icon: Users, permission: ["user.view"] },
+  { href: "/roles", label: "Roles", icon: ShieldCheck, permission: ["user.view"] },
+  { href: "/settings", label: "Settings", icon: Settings, permission: ["organization.view", "settings.update"] },
+];
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { me, loading, can, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    if (!me) router.replace("/login");
+    else if (me.user.mustChangePassword) router.replace("/change-password");
+  }, [loading, me, router]);
+
+  if (loading || !me || me.user.mustChangePassword) {
+    return (
+      <div className="flex min-h-svh items-center justify-center">
+        <Loader2 className="text-muted-foreground animate-spin" aria-label="Loading" />
+      </div>
+    );
+  }
+
+  const items = NAV.filter((i) => !i.permission || i.permission.some(can));
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
+  return (
+    <div className="min-h-svh md:grid md:grid-cols-[15rem_1fr]">
+      <aside
+        className={cn(
+          "bg-background fixed inset-y-0 left-0 z-40 w-60 border-r p-4 transition-transform md:static md:translate-x-0",
+          menuOpen ? "translate-x-0" : "-translate-x-full",
+        )}
+      >
+        <p className="mb-1 px-2 text-lg font-semibold tracking-tight">RetailPOS</p>
+        <p className="text-muted-foreground mb-6 truncate px-2 text-sm">{me.organization.name}</p>
+        <nav className="grid gap-1" aria-label="Main">
+          {items.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setMenuOpen(false)}
+              aria-current={isActive(href) ? "page" : undefined}
+              className={cn(
+                "hover:bg-muted flex items-center gap-3 rounded-md px-2 py-2 text-sm",
+                isActive(href) && "bg-muted font-medium",
+              )}
+            >
+              <Icon className="size-4" />
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </aside>
+      {menuOpen && <div className="fixed inset-0 z-30 bg-black/30 md:hidden" onClick={() => setMenuOpen(false)} />}
+
+      <div className="min-w-0">
+        <header className="bg-background flex h-14 items-center justify-between border-b px-4">
+          <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setMenuOpen(true)}>
+            <Menu />
+          </Button>
+          <div className="ml-auto">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost">{me.user.name}</Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel className="text-muted-foreground truncate font-normal">
+                  {me.user.email ?? me.user.username ?? me.user.phone}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => router.push("/change-password")}>
+                  <KeyRound /> Change password
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => logout().then(() => router.replace("/login"))}>
+                  <LogOut /> Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+        <main className="mx-auto max-w-6xl p-4 md:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}
