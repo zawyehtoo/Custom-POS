@@ -14,14 +14,16 @@ npm run dev     # http://localhost:4100, proxies /api to the API on :4101 (.env.
 
 ## Shared package
 
-`@zawyehtoo/shared` (validation schemas, permissions, error codes) comes from `retailpos-api`.
-Until the first version is published to GitHub Packages, `package.json` links it from the
-sibling folder (`file:../retailpos-api/packages/shared`); rebuild it there with
-`npm run build:shared` after changing it. CI and the Docker image need the published version:
+`@zawyehtoo/shared` (validation schemas, permissions, error codes) is published from
+`Custom-POS-api` to GitHub Packages. `.npmrc` points the `@zawyehtoo` scope there; npm also
+needs a GitHub token with `read:packages`, saved once per machine (never in the repo):
 
 ```bash
-npm install @zawyehtoo/shared@<version>
+npm config set //npm.pkg.github.com/:_authToken <token>
 ```
+
+To use a new version, publish it from `Custom-POS-api` (bump the version, push a
+`shared-vX.Y.Z` tag), then `npm install @zawyehtoo/shared@X.Y.Z --save-exact` here.
 
 ## Checks
 
