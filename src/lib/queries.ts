@@ -9,5 +9,5 @@ export const useStores = () =>
     queryFn: () => api<Paginated<StoreDto>>("/stores", { query: { pageSize: 200 } }).then((r) => r.data),
   });
 
-export const useRoles = () =>
-  useQuery({ queryKey: ["roles"], queryFn: () => api<RoleDto[]>("/roles"), staleTime: Infinity });
+/** Default roles first, then this business's custom roles. */
+export const useRoles = () => useQuery({ queryKey: ["roles"], queryFn: () => api<RoleDto[]>("/roles") });

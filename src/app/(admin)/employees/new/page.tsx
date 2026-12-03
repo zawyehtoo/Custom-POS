@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, type Control } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -15,7 +15,7 @@ import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { generatePassword, showApiError } from "@/lib/forms";
 import { useRoles } from "@/lib/queries";
-import { cleanRoles, RolesEditor, type FormWithRoles } from "../roles-editor";
+import { cleanRoles, defaultRoleId, RolesEditor, type FormWithRoles } from "../roles-editor";
 
 export default function NewEmployeePage() {
   const router = useRouter();
@@ -28,11 +28,15 @@ export default function NewEmployeePage() {
     resolver: zodResolver(createUserSchema),
     defaultValues: {
       password: generatePassword(),
-      roles: [{ roleKey: can("user.assign_role") ? "STORE_MANAGER" : "CASHIER", storeId: me!.stores[0]?.id ?? null }],
+      roles: [{ roleId: "", storeId: me!.stores[0]?.id ?? null }],
     },
   });
   const { errors, isSubmitting } = form.formState;
-  const storeScoped = (key: string) => roles.data?.find((r) => r.key === key)?.storeScoped ?? true;
+  // Role ids come from the API, so the first row's default is filled in once roles load.
+  const fullManager = can("user.assign_role");
+  useEffect(() => {
+    if (roles.data && !form.getValues("roles.0.roleId")) form.setValue("roles.0.roleId", defaultRoleId(roles.data, fullManager));
+  }, [roles.data, fullManager, form]);
 
   return (
     <>
@@ -43,7 +47,7 @@ export default function NewEmployeePage() {
           try {
             const user = await api<UserDto>("/users", {
               method: "POST",
-              body: { ...values, roles: cleanRoles(values.roles, storeScoped) },
+              body: { ...values, roles: cleanRoles(values.roles, roles.data) },
             });
             await queryClient.invalidateQueries({ queryKey: ["users"] });
             setCreated({ user, password: values.password });
@@ -92,7 +96,7 @@ export default function NewEmployeePage() {
         <Card>
           <CardHeader>
             <CardTitle>Roles</CardTitle>
-            <CardDescription>Store roles apply to the chosen store only. Admin, Owner and Accountant apply to all stores.</CardDescription>
+            <CardDescription>Roles for assigned stores apply only to the chosen store. The others apply to all stores.</CardDescription>
           </CardHeader>
           <CardContent>
             {/* The editor only touches `roles`, so narrowing the form type is safe. */}

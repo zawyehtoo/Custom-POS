@@ -21,7 +21,7 @@ const NAV: { href: string; label: string; icon: typeof Home; permission?: Permis
   { href: "/", label: "Home", icon: Home },
   { href: "/stores", label: "Stores", icon: Building2, permission: ["store.view"] },
   { href: "/employees", label: "Employees", icon: Users, permission: ["user.view"] },
-  { href: "/roles", label: "Roles", icon: ShieldCheck, permission: ["user.view"] },
+  { href: "/roles", label: "Roles", icon: ShieldCheck, permission: ["user.view", "role.manage"] },
   { href: "/settings", label: "Settings", icon: Settings, permission: ["organization.view", "settings.update"] },
 ];
 

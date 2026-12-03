@@ -125,7 +125,7 @@ export default function EmployeesPage() {
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           {u.roles.map((r) => (
-                            <Badge key={`${r.roleKey}-${r.storeId}`} variant="outline">
+                            <Badge key={`${r.roleId}-${r.storeId}`} variant="outline">
                               {r.roleName}
                               {r.storeName && ` · ${r.storeName}`}
                             </Badge>

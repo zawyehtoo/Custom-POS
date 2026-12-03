@@ -141,9 +141,8 @@ function RolesCard({ user, editable, onSaved }: { user: UserDto; editable: boole
   const form = useForm<z.input<typeof setRolesSchema>>({ resolver: zodResolver(setRolesSchema) });
   const { errors, isSubmitting, isDirty } = form.formState;
   useEffect(() => {
-    form.reset({ roles: user.roles.map((r) => ({ roleKey: r.roleKey, storeId: r.storeId })) });
+    form.reset({ roles: user.roles.map((r) => ({ roleId: r.roleId, storeId: r.storeId })) });
   }, [user, form]);
-  const storeScoped = (key: string) => roles.data?.find((r) => r.key === key)?.storeScoped ?? true;
 
   return (
     <Card>
@@ -159,7 +158,7 @@ function RolesCard({ user, editable, onSaved }: { user: UserDto; editable: boole
               try {
                 const next = await api<UserDto>(`/users/${user.id}/roles`, {
                   method: "PUT",
-                  body: { roles: cleanRoles(values.roles, storeScoped) },
+                  body: { roles: cleanRoles(values.roles, roles.data) },
                 });
                 await onSaved(next);
               } catch (e) {
@@ -177,7 +176,7 @@ function RolesCard({ user, editable, onSaved }: { user: UserDto; editable: boole
         ) : (
           <div className="flex flex-wrap gap-2">
             {user.roles.map((r) => (
-              <Badge key={`${r.roleKey}-${r.storeId}`} variant="outline">
+              <Badge key={`${r.roleId}-${r.storeId}`} variant="outline">
                 {r.roleName}
                 {r.storeName && ` · ${r.storeName}`}
               </Badge>
