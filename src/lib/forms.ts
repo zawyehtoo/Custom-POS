@@ -22,6 +22,16 @@ export function showApiError<T extends FieldValues>(e: unknown, setError?: UseFo
   toast.error(errorMessage(e));
 }
 
+/** Field errors in an API error (VALIDATION_ERROR details, DUPLICATE field), for forms whose paths need mapping. */
+export function apiFieldErrors(e: unknown): { path: string; message: string }[] {
+  if (!(e instanceof ApiError)) return [];
+  if (e.code === "VALIDATION_ERROR" && Array.isArray(e.details)) {
+    return (e.details as { path: string; message: string }[]).filter((d) => d.path);
+  }
+  const field = (e.details as { field?: string } | undefined)?.field;
+  return e.code === "DUPLICATE" && field ? [{ path: field, message: e.message }] : [];
+}
+
 /** Temporary password for staff accounts: 10 characters, no look-alike letters. */
 export function generatePassword(): string {
   const chars = "abcdefghjkmnpqrstuvwxyz23456789";
@@ -42,3 +52,6 @@ export const formatDateTime = (iso: string, timeZone = "Asia/Yangon") =>
     minute: "2-digit",
     hour12: false,
   }).format(new Date(iso));
+
+/** MMK amounts have no decimals in practice; "25000" → "25,000 Ks". */
+export const formatKs = (amount: string) => `${Number(amount).toLocaleString("en-US", { maximumFractionDigits: 2 })} Ks`;

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Building2, Home, KeyRound, Loader2, LogOut, Menu, Settings, ShieldCheck, Users } from "lucide-react";
+import { Award, Building2, Home, KeyRound, Loader2, LogOut, Menu, Package, Settings, ShieldCheck, Tags, Users } from "lucide-react";
 import type { PermissionKey } from "@zawyehtoo/shared";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,6 +20,9 @@ import { cn } from "@/lib/utils";
 const NAV: { href: string; label: string; icon: typeof Home; permission?: PermissionKey[] }[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/stores", label: "Stores", icon: Building2, permission: ["store.view"] },
+  { href: "/products", label: "Products", icon: Package, permission: ["product.view"] },
+  { href: "/categories", label: "Categories", icon: Tags, permission: ["product.view"] },
+  { href: "/brands", label: "Brands", icon: Award, permission: ["product.view"] },
   { href: "/employees", label: "Employees", icon: Users, permission: ["user.view"] },
   { href: "/roles", label: "Roles", icon: ShieldCheck, permission: ["user.view", "role.manage"] },
   { href: "/settings", label: "Settings", icon: Settings, permission: ["organization.view", "settings.update"] },
@@ -49,10 +52,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <div className="min-h-svh md:grid md:grid-cols-[15rem_1fr]">
+    <div className="min-h-svh md:grid md:grid-cols-[15rem_1fr] print:block">
       <aside
         className={cn(
-          "bg-background fixed inset-y-0 left-0 z-40 w-60 border-r p-4 transition-transform md:static md:translate-x-0",
+          "bg-background fixed inset-y-0 left-0 z-40 w-60 border-r p-4 transition-transform md:static md:translate-x-0 print:hidden",
           menuOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
@@ -79,7 +82,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {menuOpen && <div className="fixed inset-0 z-30 bg-black/30 md:hidden" onClick={() => setMenuOpen(false)} />}
 
       <div className="min-w-0">
-        <header className="bg-background flex h-14 items-center justify-between border-b px-4">
+        <header className="bg-background flex h-14 items-center justify-between border-b px-4 print:hidden">
           <Button variant="ghost" size="icon" className="md:hidden" aria-label="Open menu" onClick={() => setMenuOpen(true)}>
             <Menu />
           </Button>
@@ -103,7 +106,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </DropdownMenu>
           </div>
         </header>
-        <main className="mx-auto max-w-6xl p-4 md:p-8">{children}</main>
+        <main className="mx-auto max-w-6xl p-4 md:p-8 print:max-w-none print:p-0">{children}</main>
       </div>
     </div>
   );

@@ -56,17 +56,21 @@ export async function api<T>(
     res = await fetch(url, {
       method: options.method ?? "GET",
       headers: {
-        ...(options.body === undefined ? {} : { "content-type": "application/json" }),
+        ...(options.body === undefined || options.body instanceof FormData ? {} : { "content-type": "application/json" }),
         ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
       },
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+      body:
+        options.body === undefined || options.body instanceof FormData ? options.body : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError(0, "INTERNAL_ERROR", "Can’t reach the server. Check your internet connection.");
   }
 
   if (res.status === 204) return undefined as T;
-  const body: unknown = await res.json().catch(() => null);
+  // JSON, or text for downloads such as the CSV import template.
+  const body: unknown = res.headers.get("content-type")?.includes("json")
+    ? await res.json().catch(() => null)
+    : await res.text();
   if (res.ok) return body as T;
 
   const error = (body as ErrorBody | null)?.error ?? { code: "INTERNAL_ERROR" as const, message: "Something went wrong" };
