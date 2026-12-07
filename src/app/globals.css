@@ -132,3 +132,10 @@
 html {
   --font-sans: var(--font-noto), var(--font-myanmar), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Receipts and session summaries (src/components/print-area.tsx): print only the print area. */
+@media print {
+  body.printing > *:not(#print-area) {
+    display: none !important;
+  }
+}

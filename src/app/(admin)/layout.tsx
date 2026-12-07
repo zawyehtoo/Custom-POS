@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Award, Building2, History, Home, KeyRound, Loader2, LogOut, Menu, Package, Settings, ShieldCheck, Tags, Users, Warehouse } from "lucide-react";
+import { Award, Building2, ClipboardClock, History, Home, KeyRound, Loader2, LogOut, Menu, Package, Settings, ShieldCheck, ShoppingCart, Tags, Users, Warehouse } from "lucide-react";
 import type { PermissionKey } from "@zawyehtoo/shared";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,12 +19,14 @@ import { cn } from "@/lib/utils";
 
 const NAV: { href: string; label: string; icon: typeof Home; permission?: PermissionKey[] }[] = [
   { href: "/", label: "Home", icon: Home },
+  { href: "/pos", label: "POS", icon: ShoppingCart, permission: ["pos.access"] },
   { href: "/stores", label: "Stores", icon: Building2, permission: ["store.view"] },
   { href: "/products", label: "Products", icon: Package, permission: ["product.view"] },
   { href: "/categories", label: "Categories", icon: Tags, permission: ["product.view"] },
   { href: "/brands", label: "Brands", icon: Award, permission: ["product.view"] },
   { href: "/inventory", label: "Inventory", icon: Warehouse, permission: ["inventory.view"] },
   { href: "/inventory/movements", label: "Stock movements", icon: History, permission: ["inventory.view"] },
+  { href: "/sessions", label: "Register sessions", icon: ClipboardClock, permission: ["register.view_history"] },
   { href: "/employees", label: "Employees", icon: Users, permission: ["user.view"] },
   { href: "/roles", label: "Roles", icon: ShieldCheck, permission: ["user.view", "role.manage"] },
   { href: "/settings", label: "Settings", icon: Settings, permission: ["organization.view", "settings.update"] },

@@ -45,7 +45,7 @@ type Query = Record<string, string | number | boolean | null | undefined>;
 
 export async function api<T>(
   path: string,
-  options: { method?: string; body?: unknown; query?: Query } = {},
+  options: { method?: string; body?: unknown; query?: Query; headers?: Record<string, string> } = {},
   retry = true,
 ): Promise<T> {
   const query = Object.entries(options.query ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== "");
@@ -58,6 +58,7 @@ export async function api<T>(
       headers: {
         ...(options.body === undefined || options.body instanceof FormData ? {} : { "content-type": "application/json" }),
         ...(accessToken ? { authorization: `Bearer ${accessToken}` } : {}),
+        ...options.headers,
       },
       body:
         options.body === undefined || options.body instanceof FormData ? options.body : JSON.stringify(options.body),

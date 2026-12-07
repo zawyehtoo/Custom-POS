@@ -167,8 +167,12 @@ export function lineErrors(e: unknown, variantIds: string[]): { byVariant: Recor
         if (index) mapped = add(variantIds[Number(index)], field, d.message) || mapped;
       }
     }
+    // OPENING_STOCK_EXISTS: { variantId }. INSUFFICIENT_STOCK: [{ variantId, requested, available }].
     const variantId = (e.details as { variantId?: string } | undefined)?.variantId;
     if (variantId) mapped = add(variantId, "variantId", e.message) || mapped;
+    if (e.code === "INSUFFICIENT_STOCK" && Array.isArray(e.details)) {
+      for (const d of e.details as { variantId: string }[]) mapped = add(d.variantId, "variantId", e.message) || mapped;
+    }
   }
   return { byVariant, message: mapped ? undefined : errorMessage(e) };
 }
