@@ -55,3 +55,10 @@ export const formatDateTime = (iso: string, timeZone = "Asia/Yangon") =>
 
 /** MMK amounts have no decimals in practice; "25000" → "25,000 Ks". */
 export const formatKs = (amount: string) => `${Number(amount).toLocaleString("en-US", { maximumFractionDigits: 2 })} Ks`;
+
+/** A local calendar day as an ISO instant: the start of `day`, or the start of the next day (for an exclusive `to`). */
+export const dayStart = (day: string, next = false) => {
+  const d = new Date(`${day}T00:00:00`);
+  if (next) d.setDate(d.getDate() + 1);
+  return d.toISOString();
+};

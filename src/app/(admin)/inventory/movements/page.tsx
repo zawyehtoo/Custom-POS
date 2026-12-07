@@ -20,17 +20,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api";
-import { formatDateTime, formatKs } from "@/lib/forms";
+import { dayStart, formatDateTime, formatKs } from "@/lib/forms";
 import { cn } from "@/lib/utils";
 import { formatQty, itemName, StoreSelect, useStoresWith } from "../stock";
 
 const ALL = "all";
-/** A local calendar day as an ISO instant: the start of `day`, or the start of the next day. */
-const dayStart = (day: string, next = false) => {
-  const d = new Date(`${day}T00:00:00`);
-  if (next) d.setDate(d.getDate() + 1);
-  return d.toISOString();
-};
 
 export default function MovementsPage({ searchParams }: { searchParams: Promise<{ storeId?: string; variantId?: string }> }) {
   const params = use(searchParams);
