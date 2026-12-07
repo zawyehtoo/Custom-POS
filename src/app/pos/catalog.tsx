@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useState } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { Loader2, ScanBarcode, X } from "lucide-react";
+import { Camera, Loader2, ScanBarcode, X } from "lucide-react";
 import type { VariantSearchItem, VariantSearchResult } from "@zawyehtoo/shared";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import { useNames } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { CameraScanner } from "./camera-scanner";
 import { ks } from "./shared";
 
 const PAGE = 36;
@@ -38,6 +39,7 @@ export function ProductBrowser({
 }) {
   const [q, setQ] = useState("");
   const [categoryId, setCategoryId] = useState(ALL);
+  const [camera, setCamera] = useState(false);
   const term = useDeferredValue(q.trim());
   const categories = (useNames("categories").data ?? []).filter((c) => c.status === "ACTIVE" && c.productCount > 0);
 
@@ -59,13 +61,17 @@ export function ProductBrowser({
     if (q) setQ("");
     inputRef.current?.focus();
   };
-  const lookup = async () => {
-    const code = q.trim();
+  /** A scan (scanner Enter or camera). Typed text that isn't a code falls back to the only search result. */
+  const lookup = async (code: string, fromCamera = false) => {
     if (!code) return;
     try {
-      add(await api<VariantSearchItem>("/variants/lookup", { query: { code, storeId } }));
+      const item = await api<VariantSearchItem>("/variants/lookup", { query: { code, storeId } });
+      if (!fromCamera) return add(item);
+      if (soldOut(item)) return toast.error(`${itemName(item)} is out of stock`);
+      onAdd(item);
+      toast.success(`Added ${itemName(item)}`);
     } catch (e) {
-      if (rows.length === 1) add(rows[0]);
+      if (!fromCamera && rows.length === 1) add(rows[0]);
       else toast.error(e instanceof ApiError && e.code === "NOT_FOUND" ? `No item with barcode or SKU “${code}”` : errorMessage(e));
     }
   };
@@ -79,13 +85,13 @@ export function ProductBrowser({
           autoFocus
           aria-label="Scan or search products"
           placeholder="Scan a barcode, or search by name or SKU"
-          className="bg-background h-12 rounded-xl pr-20 pl-10 text-base shadow-sm"
+          className="bg-background h-12 rounded-xl pr-28 pl-10 text-base shadow-sm"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              void lookup();
+              void lookup(q.trim());
             }
             if (e.key === "Escape") setQ("");
           }}
@@ -96,9 +102,21 @@ export function ProductBrowser({
               <X />
             </Button>
           )}
-          <kbd className="text-muted-foreground bg-muted rounded px-1.5 py-0.5 text-[10px]">F2</kbd>
+          <Button variant="ghost" size="icon" className="size-8" aria-label="Scan with camera" title="Scan with camera" onClick={() => setCamera(true)}>
+            <Camera />
+          </Button>
+          <kbd className="text-muted-foreground bg-muted hidden rounded px-1.5 py-0.5 text-[10px] md:inline">F2</kbd>
         </span>
       </div>
+      {camera && (
+        <CameraScanner
+          onCode={(code) => void lookup(code, true)}
+          onClose={() => {
+            setCamera(false);
+            inputRef.current?.focus();
+          }}
+        />
+      )}
 
       <nav aria-label="Categories" className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 md:-mx-4 md:px-4">
         {[{ id: ALL, name: "All items" }, ...categories].map((c) => (

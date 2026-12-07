@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.development
+
+# barcode decoder, copied from node_modules by predev/prebuild
+/public/zxing_reader.wasm
