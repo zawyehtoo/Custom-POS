@@ -17,13 +17,14 @@ import { useAuth } from "@/lib/auth";
 import { formatKs } from "@/lib/forms";
 import { formatQty, itemName, StockBadge, StoreSelect, useStoresWith } from "./stock";
 
-export default function InventoryPage({ searchParams }: { searchParams: Promise<{ storeId?: string }> }) {
+export default function InventoryPage({ searchParams }: { searchParams: Promise<{ storeId?: string; lowStock?: string }> }) {
   const { canIn } = useAuth();
   const stores = useStoresWith("inventory.view");
-  const initial = use(searchParams).storeId;
+  const params = use(searchParams);
+  const initial = params.storeId;
   const [storeId, setStoreId] = useState(stores.some((s) => s.id === initial) ? initial! : (stores[0]?.id ?? ""));
   const [search, setSearch] = useState("");
-  const [lowStock, setLowStock] = useState(false);
+  const [lowStock, setLowStock] = useState(params.lowStock === "true");
   const [page, setPage] = useState(1);
   const term = useDeferredValue(search.trim());
 

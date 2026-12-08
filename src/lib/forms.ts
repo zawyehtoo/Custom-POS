@@ -1,4 +1,5 @@
 import type { FieldValues, Path, UseFormSetError } from "react-hook-form";
+import { daysInRange, MAX_REPORT_DAYS } from "@zawyehtoo/shared";
 import { toast } from "sonner";
 import { ApiError, errorMessage } from "./api";
 
@@ -62,3 +63,17 @@ export const dayStart = (day: string, next = false) => {
   if (next) d.setDate(d.getDate() + 1);
   return d.toISOString();
 };
+
+/** A local calendar day as YYYY-MM-DD, optionally shifted by whole days. */
+export const localDay = (date = new Date(), addDays = 0) => {
+  const d = new Date(date);
+  d.setDate(d.getDate() + addDays);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** First day of the current local month, YYYY-MM-DD. */
+export const monthStart = () => `${localDay().slice(0, 8)}01`;
+
+/** Why a report date range (inclusive YYYY-MM-DD days) would be refused, or null when it's fine. */
+export const rangeError = (from: string, to: string) =>
+  from > to ? "“From” must be on or before “To”." : daysInRange(from, to) > MAX_REPORT_DAYS ? `Choose at most ${MAX_REPORT_DAYS} days.` : null;
