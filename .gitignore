@@ -43,3 +43,7 @@ next-env.d.ts
 
 # barcode decoder, copied from node_modules by predev/prebuild
 /public/zxing_reader.wasm
+
+# impeccable: per-developer settings and hook cache
+.impeccable/config.local.json
+.impeccable/hook.cache.json

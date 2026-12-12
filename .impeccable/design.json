@@ -1,0 +1,449 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T16:30:59+00:00",
+  "title": "Design System: RetailPOS",
+  "extensions": {
+    "colorMeta": {
+      "ink": {
+        "role": "primary",
+        "displayName": "Counter Ink",
+        "canonical": "oklch(0.205 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "ink-foreground": {
+        "role": "neutral",
+        "displayName": "Ink Foreground",
+        "canonical": "oklch(0.985 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Ledger Black",
+        "canonical": "oklch(0.145 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Pencil Grey",
+        "canonical": "oklch(0.556 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Receipt Paper",
+        "canonical": "oklch(1 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Shop Floor Grey",
+        "canonical": "oklch(0.97 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.922 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "ring": {
+        "role": "neutral",
+        "displayName": "Focus Grey",
+        "canonical": "oklch(0.708 0 0)",
+        "tonalRamp": [
+          "oklch(0.145 0 0)",
+          "oklch(0.205 0 0)",
+          "oklch(0.269 0 0)",
+          "oklch(0.371 0 0)",
+          "oklch(0.556 0 0)",
+          "oklch(0.708 0 0)",
+          "oklch(0.922 0 0)",
+          "oklch(0.97 0 0)"
+        ]
+      },
+      "destructive": {
+        "role": "error",
+        "displayName": "Loss Red",
+        "canonical": "oklch(0.577 0.245 27.325)",
+        "tonalRamp": [
+          "oklch(25.8% 0.092 26.042)",
+          "oklch(39.6% 0.141 25.723)",
+          "oklch(44.4% 0.177 26.899)",
+          "oklch(50.5% 0.213 27.518)",
+          "oklch(57.7% 0.245 27.325)",
+          "oklch(70.4% 0.191 22.216)",
+          "oklch(88.5% 0.062 18.334)",
+          "oklch(97.1% 0.013 17.38)"
+        ]
+      },
+      "positive": {
+        "role": "success",
+        "displayName": "Till Green",
+        "canonical": "oklch(52.7% 0.154 150.069)",
+        "tonalRamp": [
+          "oklch(26.6% 0.065 152.934)",
+          "oklch(39.3% 0.095 152.535)",
+          "oklch(44.8% 0.119 151.328)",
+          "oklch(52.7% 0.154 150.069)",
+          "oklch(62.7% 0.194 149.214)",
+          "oklch(79.2% 0.209 151.711)",
+          "oklch(92.5% 0.084 155.995)",
+          "oklch(98.2% 0.018 155.826)"
+        ]
+      },
+      "positive-soft": {
+        "role": "success",
+        "displayName": "Till Green Soft",
+        "canonical": "oklch(98.2% 0.018 155.826)",
+        "tonalRamp": [
+          "oklch(26.6% 0.065 152.934)",
+          "oklch(39.3% 0.095 152.535)",
+          "oklch(44.8% 0.119 151.328)",
+          "oklch(52.7% 0.154 150.069)",
+          "oklch(62.7% 0.194 149.214)",
+          "oklch(79.2% 0.209 151.711)",
+          "oklch(92.5% 0.084 155.995)",
+          "oklch(98.2% 0.018 155.826)"
+        ]
+      },
+      "positive-dot": {
+        "role": "success",
+        "displayName": "Till Green Dot",
+        "canonical": "oklch(62.7% 0.194 149.214)",
+        "tonalRamp": [
+          "oklch(26.6% 0.065 152.934)",
+          "oklch(39.3% 0.095 152.535)",
+          "oklch(44.8% 0.119 151.328)",
+          "oklch(52.7% 0.154 150.069)",
+          "oklch(62.7% 0.194 149.214)",
+          "oklch(79.2% 0.209 151.711)",
+          "oklch(92.5% 0.084 155.995)",
+          "oklch(98.2% 0.018 155.826)"
+        ]
+      },
+      "positive-border": {
+        "role": "success",
+        "displayName": "Till Green Border",
+        "canonical": "oklch(87.1% 0.15 154.449)",
+        "tonalRamp": [
+          "oklch(26.6% 0.065 152.934)",
+          "oklch(39.3% 0.095 152.535)",
+          "oklch(44.8% 0.119 151.328)",
+          "oklch(52.7% 0.154 150.069)",
+          "oklch(62.7% 0.194 149.214)",
+          "oklch(79.2% 0.209 151.711)",
+          "oklch(92.5% 0.084 155.995)",
+          "oklch(98.2% 0.018 155.826)"
+        ]
+      },
+      "caution": {
+        "role": "warning",
+        "displayName": "Shelf Amber",
+        "canonical": "oklch(55.5% 0.163 48.998)",
+        "tonalRamp": [
+          "oklch(27.9% 0.077 45.635)",
+          "oklch(41.4% 0.112 45.904)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(55.5% 0.163 48.998)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(82.8% 0.189 84.429)",
+          "oklch(92.4% 0.12 95.746)",
+          "oklch(98.7% 0.022 95.277)"
+        ]
+      },
+      "caution-soft": {
+        "role": "warning",
+        "displayName": "Shelf Amber Soft",
+        "canonical": "oklch(98.7% 0.022 95.277)",
+        "tonalRamp": [
+          "oklch(27.9% 0.077 45.635)",
+          "oklch(41.4% 0.112 45.904)",
+          "oklch(47.3% 0.137 46.201)",
+          "oklch(55.5% 0.163 48.998)",
+          "oklch(66.6% 0.179 58.318)",
+          "oklch(82.8% 0.189 84.429)",
+          "oklch(92.4% 0.12 95.746)",
+          "oklch(98.7% 0.022 95.277)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Money figure",
+        "purpose": "POS sale total and change due, bold tabular numerals."
+      },
+      "headline": {
+        "displayName": "Page title",
+        "purpose": "PageHeader titles and POS full-screen titles; dashboard figures at the same size."
+      },
+      "title": {
+        "displayName": "Card title",
+        "purpose": "Card and dialog titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Tables, nav, buttons and desktop form text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Badges, hints, errors and table captions."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "SKUs, barcodes and scanned codes, in the system monospace stack."
+      }
+    },
+    "shadows": [
+      {
+        "name": "resting-card",
+        "value": "0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1)",
+        "purpose": "Admin cards, POS search and product tiles at rest."
+      },
+      {
+        "name": "control-hairline",
+        "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)",
+        "purpose": "Outline buttons and inputs."
+      },
+      {
+        "name": "touched-tile",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)",
+        "purpose": "POS product tile on hover."
+      },
+      {
+        "name": "stacked-cart",
+        "value": "0 -4px 12px -8px rgb(0 0 0 / 0.15)",
+        "purpose": "POS cart panel under the catalogue below lg."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Tailwind default transition for hover, focus and border changes."
+      },
+      {
+        "name": "tile-press",
+        "value": "scale(0.98)",
+        "purpose": "POS product tile while pressed."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action per view or dialog.",
+      "html": "<button class=\"ds-btn-primary\">Save product</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; border:1px solid transparent; cursor:pointer; transition: background-color .15s, box-shadow .15s; background: var(--primary); color: var(--primary-foreground); } .ds-btn-primary:hover { background: color-mix(in oklch, var(--primary) 90%, transparent); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); border-color: var(--ring); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions next to a primary one.",
+      "html": "<button class=\"ds-btn-outline\">Import</button>",
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; border:1px solid transparent; cursor:pointer; transition: background-color .15s, box-shadow .15s; background: var(--background); color: var(--foreground); border-color: var(--border); box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); } .ds-btn-outline:hover { background: var(--accent); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); border-color: var(--ring); }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "Dangerous actions, always behind a confirmation dialog.",
+      "html": "<button class=\"ds-btn-destructive\">Force close</button>",
+      "css": ".ds-btn-destructive { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; border:1px solid transparent; cursor:pointer; transition: background-color .15s, box-shadow .15s; background: var(--destructive); color: #fff; } .ds-btn-destructive:hover { background: color-mix(in oklch, var(--destructive) 90%, transparent); } .ds-btn-destructive:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); border-color: var(--ring); }"
+    },
+    {
+      "name": "POS Pay Button",
+      "kind": "button",
+      "refersTo": "button-pos-pay",
+      "description": "The counter's main action: 56px high with an F9 key hint.",
+      "html": "<button class=\"ds-btn-pay\">Pay <kbd class=\"ds-kbd\">F9</kbd></button>",
+      "css": ".ds-btn-pay { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:36px; padding:8px 16px; border-radius:8px; font-size:14px; font-weight:500; font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; border:1px solid transparent; cursor:pointer; transition: background-color .15s, box-shadow .15s; width: 320px; height:56px; font-size:18px; font-weight:600; background: var(--primary); color: var(--primary-foreground); } .ds-btn-pay:hover { background: color-mix(in oklch, var(--primary) 90%, transparent); } .ds-btn-pay:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); border-color: var(--ring); } .ds-kbd { margin-left:4px; padding:2px 6px; border-radius:4px; background: rgb(255 255 255 / 0.2); font-size:10px; font-weight:400; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field with hint or error underneath.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Product name</span><input class=\"ds-input\" placeholder=\"e.g. Drinking water 1L\"><span class=\"ds-hint\">Burmese names are fine.</span></label>",
+      "css": ".ds-field { display:grid; gap:6px; width:280px; font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; } .ds-label { font-size:14px; font-weight:500; color: var(--foreground); } .ds-input { height:36px; padding:4px 12px; border:1px solid var(--input); border-radius:8px; background: transparent; font-size:14px; color: var(--foreground); box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; } .ds-input::placeholder { color: var(--muted-foreground); } .ds-input:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); border-color: var(--ring); } .ds-hint { font-size:12px; color: var(--muted-foreground); }"
+    },
+    {
+      "name": "Status Badge",
+      "kind": "chip",
+      "refersTo": "badge-positive",
+      "description": "Outline pill tinted with a meaning colour to report a state.",
+      "html": "<span class=\"ds-badge\">Active</span> <span class=\"ds-badge ds-badge-positive\">Balanced</span>",
+      "css": ".ds-badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:9999px; font-size:12px; font-weight:500; font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; background: var(--primary); color: var(--primary-foreground); border:1px solid transparent; } .ds-badge-positive { background: transparent; color: oklch(52.7% 0.154 150.069); border-color: oklch(87.1% 0.15 154.449); }"
+    },
+    {
+      "name": "Figure Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Dashboard card: muted label over a large tabular figure.",
+      "html": "<div class=\"ds-card\"><p class=\"ds-card-label\">Net sales today</p><p class=\"ds-card-figure\">19,678 <span>Ks</span></p></div>",
+      "css": ".ds-card { width:260px; padding:24px; border:1px solid var(--border); border-radius:14px; background: var(--card); color: var(--card-foreground); box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; } .ds-card-label { margin:0 0 8px; font-size:14px; color: var(--muted-foreground); } .ds-card-figure { margin:0; font-size:24px; font-weight:600; font-variant-numeric: tabular-nums; } .ds-card-figure span { font-size:16px; }"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Admin sidebar links; the active one is filled grey.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10.5 12 3l9 7.5V21H3z\"/></svg>Home</a><a class=\"ds-nav-item is-active\" aria-current=\"page\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 3h18v4H3zM4 7v14h16V7\"/></svg>Products</a><a class=\"ds-nav-item\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/></svg>Reports</a></nav>",
+      "css": ".ds-nav { display:grid; gap:4px; width:208px; padding:16px; background: var(--background); border-right:1px solid var(--border); font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; } .ds-nav-item { display:flex; align-items:center; gap:12px; padding:8px; border-radius:8px; font-size:14px; color: var(--foreground); text-decoration:none; } .ds-nav-item:hover { background: var(--muted); } .ds-nav-item.is-active { background: var(--muted); font-weight:500; } .ds-nav-item:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); border-color: var(--ring); }"
+    },
+    {
+      "name": "POS Product Tile",
+      "kind": "custom",
+      "refersTo": "card",
+      "description": "Text-only catalogue tile (photo on top when the product has one) that lifts when a cashier touches it.",
+      "html": "<button class=\"ds-tile\"><span class=\"ds-tile-name\">ရေသန့် Drinking water 1L</span><span class=\"ds-tile-row\"><span class=\"ds-tile-price\">500</span><span class=\"ds-tile-count\">2</span><span class=\"ds-tile-stock\">16 pcs</span></span></button>",
+      "css": ".ds-tile { display:flex; flex-direction:column; align-items:flex-start; gap:8px; width:152px; padding:12px; border:1px solid var(--border); border-radius:14px; background: var(--background); text-align:left; cursor:pointer; box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); transition: border-color .15s, box-shadow .15s, transform .1s; font-family: 'Noto Sans', 'Noto Sans Myanmar', ui-sans-serif, system-ui, sans-serif; } .ds-tile:hover { border-color: var(--primary); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); } .ds-tile:active { transform: scale(0.98); } .ds-tile:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 50%, transparent); border-color: var(--ring); } .ds-tile-name { min-height:40px; line-height:20px; font-size:14px; font-weight:500; color: var(--foreground); }  .ds-tile-row { display:flex; align-items:baseline; gap:8px; width:100%; } .ds-tile-count { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:9999px; background: var(--primary); color: var(--primary-foreground); font-size:12px; font-weight:600; display:inline-flex; align-items:center; justify-content:center; } .ds-tile-stock { font-size:12px; color: var(--muted-foreground); } .ds-tile-price { font-size:16px; font-weight:600; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "",
+    "overview": "RetailPOS is a working tool, so it looks like one. The palette is near-black ink on white paper over a light grey canvas, with no brand hue. Colour appears only when it means something: green for money in or a good state, amber for a warning, red for loss or danger. The components are stock shadcn/ui \"new-york\" with a neutral base, gently rounded and familiar, so a new cashier recognises every control at once.\n\nThe look is the same in two places at different densities. The admin area is a calm back office: a 240px sidebar, white cards and tables on a grey canvas, and 14px body text. The POS counter screen keeps the same parts but scales them up for touch and speed: 48px search, 56px Pay button, product tiles that lift when touched, and money figures set large in bold tabular numerals.\n\nNo visual anti-reference has been confirmed. The system is light-only in practice. Dark tokens exist in `globals.css`, but nothing switches the app into dark mode.",
+    "keyCharacteristics": [
+      "Neutral ink, paper and grey canvas. No brand colour.",
+      "Colour only carries meaning: positive, caution, destructive.",
+      "Stock shadcn/ui shapes and states, gently rounded (8px controls, 14px cards).",
+      "Flat surfaces with a faint shadow; only touchable POS tiles lift on hover.",
+      "Every money and quantity figure uses tabular numerals.",
+      "Noto Sans with Noto Sans Myanmar, so Burmese names render in the same line as Latin text."
+    ],
+    "rules": [
+      {
+        "name": "The Meaning-Only Colour Rule",
+        "body": "Green, amber and red appear only when they report a state (money in or a good result, a warning, a loss or danger). Never use them, or any other hue, for decoration, section identity or chart variety.",
+        "section": "colors"
+      },
+      {
+        "name": "The Black Accent Rule",
+        "body": "The primary action is ink black, not a brand colour. One primary button per view or dialog.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every amount, quantity, count and date column uses `tabular-nums` and is right-aligned in tables, so figures line up like a ledger.",
+        "section": "typography"
+      },
+      {
+        "name": "The Same-Line Burmese Rule",
+        "body": "Burmese text must render in the same font stack and size as the Latin text around it. Never add a separate style or size for Myanmar script.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift-Means-Tap Rule",
+        "body": "Only things a cashier taps to add to the sale grow a shadow on hover. Everything else stays at its resting shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The No Placeholder Art Rule",
+        "body": "A product without a photo gets no coloured block, initials or icon in its place. The name is the identifier.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do use the shadcn/ui components in `src/components/ui` and the shared `Field`, `PageHeader`, `ConfirmButton` and `SubmitButton` before writing new markup.",
+      "Do keep every new screen in ink, paper and grey, and add a meaning colour only for a state.",
+      "Do set amounts, quantities and counts in `tabular-nums`, right-aligned in tables, with \"Ks\" after the number.",
+      "Do make counter controls at least 48px high on the POS screen.",
+      "Do check new tables at 768px wide; hide columns at a breakpoint before allowing sideways scroll.",
+      "Do put destructive actions behind a confirmation dialog."
+    ],
+    "donts": [
+      "Don't add a brand hue, gradient or decorative colour; the system has none.",
+      "Don't use green, amber or red for anything that isn't a state.",
+      "Don't add shadows that grow on hover to anything a cashier doesn't tap to add to a sale.",
+      "Don't introduce a second typeface or give Burmese text its own size or style.",
+      "Don't use `font-mono` for anything but codes (SKUs, barcodes, references); it isn't a style for \"technical\" text."
+    ]
+  }
+}
