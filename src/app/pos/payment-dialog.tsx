@@ -45,7 +45,7 @@ export function PaymentDialog({
   onPayments: (p: CartPayment[]) => void;
   onComplete: () => void;
   completing: boolean;
-  /** The last attempt didn't reach the server or timed out: offer Retry (same idempotency key). */
+  /** The last attempt got no answer, so the sale may exist: payments are locked and Retry resends it (same idempotency key). */
   failed: boolean;
   onClose: () => void;
 }) {
@@ -134,7 +134,7 @@ export function PaymentDialog({
                 </span>
                 <span className="flex items-center gap-1 tabular-nums">
                   {ks(p.amount)}
-                  <Button variant="ghost" size="icon" className="size-7" disabled={completing} aria-label={`Remove ${label(p.method)} payment`} onClick={() => onPayments(payments.filter((_, j) => j !== i))}>
+                  <Button variant="ghost" size="icon" className="size-7" disabled={completing || failed} aria-label={`Remove ${label(p.method)} payment`} onClick={() => onPayments(payments.filter((_, j) => j !== i))}>
                     <X />
                   </Button>
                 </span>
@@ -207,7 +207,7 @@ export function PaymentDialog({
 
         {failed && (
           <p className="bg-destructive/10 text-destructive rounded-md p-3 text-sm font-medium">
-            Sale not completed. Nothing was charged in the system. Check the connection and retry — the retry can’t create a second sale.
+            The sale may not have gone through. Press Retry to check: it can’t record the sale twice. The cart is locked until then.
           </p>
         )}
         <Button className="h-14 text-lg" disabled={remaining !== 0n || payments.length === 0 || completing || !online} onClick={onComplete}>
