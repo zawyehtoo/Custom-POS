@@ -33,6 +33,12 @@ export interface Cart {
   payments: CartPayment[];
   /** Created when the cashier presses Complete; kept until the server confirms, so retries reuse it. */
   idempotencyKey?: string;
+  /**
+   * Set when Complete is pressed and cleared only by a server answer (sale or a definite rejection).
+   * Still set after a network error, 5xx or reload: the sale may exist, so the cart is locked and
+   * the only way on is Retry with the same key and body (PRD §11.1).
+   */
+  unresolved?: boolean;
 }
 
 const EMPTY: Cart = { lines: [], payments: [] };
@@ -66,8 +72,10 @@ export function useCart(userId: string) {
     }
   }, [cart, key, loaded]);
 
+  /** Every change goes through here; none apply while a checkout is unresolved. */
+  const change = useCallback((fn: (c: Cart) => Cart) => setCart((c) => (c.unresolved ? c : fn(c))), []);
   /** Any change to what's being sold drops the payments and the idempotency key: it's a new request. */
-  const edit = useCallback((fn: (c: Cart) => Cart) => setCart((c) => ({ ...fn(c), payments: [], idempotencyKey: undefined })), []);
+  const edit = useCallback((fn: (c: Cart) => Cart) => change((c) => ({ ...fn(c), payments: [], idempotencyKey: undefined })), [change]);
 
   const actions = useMemo(
     () => ({
@@ -91,33 +99,41 @@ export function useCart(userId: string) {
         edit((c) => ({ ...c, cartDiscount }));
       },
       setCustomer(customer?: CustomerDto) {
-        setCart((c) => ({ ...c, customer }));
+        change((c) => ({ ...c, customer }));
       },
       setPayments(payments: CartPayment[]) {
-        setCart((c) => ({ ...c, payments, idempotencyKey: undefined }));
+        change((c) => ({ ...c, payments, idempotencyKey: undefined }));
       },
       /** Server prices after TOTAL_MISMATCH ("Use new prices"). */
       updatePrices(prices: Record<string, string>) {
         edit((c) => ({ ...c, lines: c.lines.map((l) => (prices[l.item.variantId] ? { ...l, item: { ...l.item, price: prices[l.item.variantId] } } : l)) }));
       },
       markProblems(problems: Record<string, string>) {
-        setCart((c) => ({ ...c, idempotencyKey: undefined, lines: c.lines.map((l) => ({ ...l, problem: problems[l.item.variantId] })) }));
+        change((c) => ({ ...c, idempotencyKey: undefined, lines: c.lines.map((l) => ({ ...l, problem: problems[l.item.variantId] })) }));
       },
       /** Pass the cart's current key: a retry must reuse it. */
       startCheckout(existing: string | undefined) {
         const key = existing ?? crypto.randomUUID();
-        setCart((c) => ({ ...c, idempotencyKey: key }));
+        setCart((c) => ({ ...c, idempotencyKey: key, unresolved: true }));
         return key;
       },
-      clear() {
+      /** The server answered with a definite rejection: nothing was recorded, so unlock and drop the key. */
+      rejected() {
+        setCart((c) => ({ ...c, idempotencyKey: undefined, unresolved: undefined }));
+      },
+      /** The server recorded the sale. */
+      completed() {
         setCart(EMPTY);
+      },
+      clear() {
+        change(() => EMPTY);
       },
       /** Swap in a held cart. */
       replace(next: Cart) {
-        setCart({ ...EMPTY, ...next, payments: [], idempotencyKey: undefined });
+        change(() => ({ ...EMPTY, ...next, payments: [], idempotencyKey: undefined }));
       },
     }),
-    [edit],
+    [change, edit],
   );
 
   return { cart, loaded, ...actions };

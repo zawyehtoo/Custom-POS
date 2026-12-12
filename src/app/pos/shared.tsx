@@ -41,7 +41,7 @@ function Clock({ timeZone }: { timeZone: string }) {
   }, []);
   if (!now) return null;
   return (
-    <span className="text-muted-foreground hidden text-sm tabular-nums sm:inline">
+    <span className="text-muted-foreground hidden text-sm tabular-nums xl:inline">
       {new Intl.DateTimeFormat("en-GB", { timeZone, weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(now)}
     </span>
   );
@@ -54,48 +54,40 @@ export function TopBar({ session, onCash, back }: { session: SessionDto; onCash?
   const timeZone = me?.stores.find((s) => s.id === session.store.id)?.timezone ?? "Asia/Yangon";
   return (
     <>
-      <header className="bg-background flex flex-wrap items-center gap-x-3 gap-y-2 border-b px-3 py-2 md:px-4">
-        {back ? (
+      <header className="bg-background flex h-14 items-center gap-3 border-b px-3 md:px-4">
+        {back && (
           <Button variant="ghost" size="sm" asChild>
             <Link href="/pos">
               <ArrowLeft /> Checkout
             </Link>
           </Button>
-        ) : (
-          <span className="bg-primary text-primary-foreground rounded-md px-2 py-1 text-xs font-bold tracking-wide">POS</span>
         )}
-        <span className="bg-muted rounded-full px-3 py-1 text-sm">
-          <span className="font-semibold">{session.store.code}</span> · {session.register.name}
-        </span>
-        <span className="flex items-center gap-2 text-sm">
-          <span className="bg-muted flex size-7 items-center justify-center rounded-full text-xs font-semibold">{[...session.openedBy.name][0]}</span>
-          <span className="hidden sm:inline">{session.openedBy.name}</span>
-        </span>
-        <span
-          className={cn(
-            "flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium",
-            online ? "bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-300" : "bg-destructive/10 text-destructive",
-          )}
-        >
+        <p className="flex min-w-0 items-center gap-2 text-sm" title={`${session.store.code} · ${session.register.name} · ${session.openedBy.name}`}>
+          <span className="truncate font-semibold">
+            {session.store.code} · {session.register.name}
+          </span>
+          <span className="text-muted-foreground hidden truncate sm:inline">{session.openedBy.name}</span>
+        </p>
+        <span className={cn("flex shrink-0 items-center gap-1.5 text-xs font-medium", online ? "text-muted-foreground" : "text-destructive")}>
           <span className={cn("size-2 rounded-full", online ? "bg-green-600" : "bg-destructive")} />
           {online ? "Online" : "Offline"}
         </span>
         <Clock timeZone={timeZone} />
-        <nav className="ml-auto flex flex-wrap gap-1">
+        <nav className="ml-auto flex shrink-0 gap-1">
           {onCash && can("cash.movement") && (
-            <Button variant="ghost" size="sm" onClick={onCash}>
-              <Banknote /> <span className="sr-only md:not-sr-only">Cash in/out</span>
+            <Button variant="ghost" size="sm" onClick={onCash} title="Cash in/out">
+              <Banknote /> <span className="sr-only lg:not-sr-only">Cash in/out</span>
             </Button>
           )}
           <Button variant="ghost" size="sm" asChild>
-            <Link href="/pos/sales">
-              <ReceiptText /> <span className="sr-only md:not-sr-only">Recent sales</span>
+            <Link href="/pos/sales" title="Recent sales">
+              <ReceiptText /> <span className="sr-only lg:not-sr-only">Recent sales</span>
             </Link>
           </Button>
           {can("register.close") && (
             <Button variant="ghost" size="sm" asChild>
-              <Link href="/pos/close">
-                <Lock /> <span className="sr-only md:not-sr-only">Close register</span>
+              <Link href="/pos/close" title="Close register">
+                <Lock /> <span className="sr-only lg:not-sr-only">Close register</span>
               </Link>
             </Button>
           )}

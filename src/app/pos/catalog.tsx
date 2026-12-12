@@ -35,7 +35,8 @@ export function ProductBrowser({
   allowNegative: boolean;
   /** variantId → quantity already in the cart, for the badge on each card. */
   inCart: Map<string, number>;
-  onAdd: (item: VariantSearchItem) => void;
+  /** Returns false when the cart is locked (it explains why). */
+  onAdd: (item: VariantSearchItem) => boolean;
 }) {
   const [q, setQ] = useState("");
   const [categoryId, setCategoryId] = useState(ALL);
@@ -68,8 +69,7 @@ export function ProductBrowser({
       const item = await api<VariantSearchItem>("/variants/lookup", { query: { code, storeId } });
       if (!fromCamera) return add(item);
       if (soldOut(item)) return toast.error(`${itemName(item)} is out of stock`);
-      onAdd(item);
-      toast.success(`Added ${itemName(item)}`);
+      if (onAdd(item)) toast.success(`Added ${itemName(item)}`);
     } catch (e) {
       if (!fromCamera && rows.length === 1) add(rows[0]);
       else toast.error(e instanceof ApiError && e.code === "NOT_FOUND" ? `No item with barcode or SKU “${code}”` : errorMessage(e));
@@ -144,7 +144,7 @@ export function ProductBrowser({
         {items.isPending ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2.5">
             {Array.from({ length: 8 }, (_, i) => (
-              <div key={i} className="bg-background h-36 animate-pulse rounded-xl border" />
+              <div key={i} className="bg-background h-24 animate-pulse rounded-xl border" />
             ))}
           </div>
         ) : rows.length === 0 ? (
@@ -184,59 +184,35 @@ function ProductCard({ item, count, soldOut, onAdd }: { item: VariantSearchItem;
       disabled={soldOut}
       aria-label={`Add ${itemName(item)}, ${ks(item.price)} Ks${count ? `, ${count} in cart` : ""}`}
       className={cn(
-        "group bg-background relative flex h-full w-full flex-col overflow-hidden rounded-xl border text-left shadow-sm transition",
+        "bg-background flex h-full w-full flex-col overflow-hidden rounded-xl border text-left shadow-sm transition",
         "hover:border-primary hover:shadow-md active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-sm",
         count && "border-primary ring-primary/30 ring-2",
       )}
     >
-      <Thumb item={item} />
-      {count ? (
-        <span className="bg-primary text-primary-foreground absolute top-2 right-2 flex size-7 items-center justify-center rounded-full text-xs font-semibold shadow">
-          {count}
+      {item.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element -- images come from S3/MinIO; no image optimizer
+        <img src={item.imageUrl} alt="" loading="lazy" className="bg-muted h-20 w-full object-cover" />
+      )}
+      <span className="flex flex-1 flex-col gap-1 p-3">
+        {/* Two lines tall together, so prices line up across a row whether or not there's a variant. */}
+        <span className="min-h-10">
+          <span className="line-clamp-2 text-sm leading-5 font-medium">{item.productName}</span>
+          {item.variantName && <span className="text-muted-foreground line-clamp-1 text-xs">{item.variantName}</span>}
         </span>
-      ) : null}
-      <span className="flex flex-1 flex-col gap-1 p-2.5">
-        <span className="line-clamp-2 text-sm leading-snug font-medium">{item.productName}</span>
-        {item.variantName && <span className="text-muted-foreground line-clamp-1 text-xs">{item.variantName}</span>}
-        <span className="mt-auto flex items-end justify-between gap-2 pt-1">
-          <span className="font-semibold tabular-nums">{ks(item.price)}</span>
+        <span className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-1">
+          <span className="text-base font-semibold tabular-nums">{ks(item.price)}</span>
+          {count ? (
+            <span className="bg-primary text-primary-foreground ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums">
+              {count}
+            </span>
+          ) : null}
           {item.trackInventory && (
-            <span
-              className={cn(
-                "rounded-full px-1.5 py-0.5 text-[11px] tabular-nums",
-                qty <= 0 ? "bg-destructive/10 text-destructive" : "text-muted-foreground",
-              )}
-            >
+            <span className={cn("text-xs tabular-nums", qty <= 0 ? "text-destructive font-medium" : "text-muted-foreground")}>
               {qty <= 0 ? "Out of stock" : `${ks(qty)} ${item.unit}`}
             </span>
           )}
         </span>
       </span>
     </button>
-  );
-}
-
-/** The product photo, or a coloured tile with the name's initials so cards stay easy to tell apart. */
-function Thumb({ item }: { item: VariantSearchItem }) {
-  if (item.imageUrl) {
-    // eslint-disable-next-line @next/next/no-img-element -- images come from S3/MinIO; no image optimizer
-    return <img src={item.imageUrl} alt="" loading="lazy" className="bg-muted h-20 w-full object-cover" />;
-  }
-  const hue = [...item.productName].reduce((h, ch) => (h * 31 + ch.codePointAt(0)!) % 360, 7);
-  const initials = item.productName
-    .split(/\s+/)
-    .map((w) => w.match(/[\p{L}\p{N}]/u)?.[0]) // skip brackets and other punctuation
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-  return (
-    <span
-      aria-hidden
-      className="flex h-20 w-full items-center justify-center text-xl font-semibold"
-      style={{ background: `hsl(${hue} 60% 92%)`, color: `hsl(${hue} 45% 30%)` }}
-    >
-      {initials}
-    </span>
   );
 }

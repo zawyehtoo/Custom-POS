@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronRight, Minus, PauseCircle, Percent, Plus, Printer, ShoppingBasket, Trash2, User, X } from "lucide-react";
+import { AlertTriangle, ChevronRight, Minus, PauseCircle, Percent, Plus, Printer, ShoppingBasket, Trash2, User, X } from "lucide-react";
 import type { PaymentMethodSettingDto, SaleDto, SessionDto, TotalMismatchDetails } from "@zawyehtoo/shared";
 import { toast } from "sonner";
 import { ConfirmButton } from "@/components/common";
@@ -35,7 +35,6 @@ export function Checkout({ session }: { session: SessionDto }) {
 
   const [dialog, setDialog] = useState<null | "pay" | "customer" | "cash" | "cart-discount" | "held" | { line: CartLine }>(null);
   const [completing, setCompleting] = useState(false);
-  const [failed, setFailed] = useState(false);
   const [mismatch, setMismatch] = useState<{ shown: string; details: TotalMismatchDetails } | null>(null);
   const [sale, setSale] = useState<SaleDto | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -44,11 +43,19 @@ export function Checkout({ session }: { session: SessionDto }) {
   const lineTotals = new Map(cart.lines.map((l, i) => [l.item.variantId, priced?.lines[i]]));
   const inCart = new Map(cart.lines.map((l) => [l.item.variantId, l.quantity]));
   const units = cart.lines.reduce((n, l) => n + l.quantity, 0);
+  const canPay = cart.lines.length > 0 && !!priced;
+  // A checkout with no server answer yet (network error, 5xx, reload): the sale may exist, so nothing changes until Retry.
+  const locked = !!cart.unresolved;
+  const failed = locked && !completing;
+  const unlocked = () => {
+    if (locked) toast.error("The last sale may already be recorded. Open Pay and press Retry before changing this cart.");
+    return !locked;
+  };
 
   // F2 search, F8 customer, F9 pay (PRD §9.2).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const action = { F2: () => searchRef.current?.focus(), F8: () => setDialog("customer"), F9: () => cart.lines.length && setDialog("pay") }[e.key];
+      const action = { F2: () => searchRef.current?.focus(), F8: () => unlocked() && setDialog("customer"), F9: () => canPay && setDialog("pay") }[e.key];
       if (action) {
         e.preventDefault();
         action();
@@ -56,15 +63,17 @@ export function Checkout({ session }: { session: SessionDto }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [cart.lines.length]);
+  });
 
   const hold = () => {
+    if (!unlocked()) return;
     heldApi.hold(cart);
     cartApi.clear();
     toast.success("Sale put on hold");
     searchRef.current?.focus();
   };
   const resume = (id: string) => {
+    if (!unlocked()) return;
     if (cart.lines.length) heldApi.hold(cart); // swap: the current sale goes on hold
     const next = heldApi.take(id);
     if (next) cartApi.replace(next);
@@ -76,7 +85,6 @@ export function Checkout({ session }: { session: SessionDto }) {
     const allCash = cart.payments.every((p) => p.method === "CASH");
     const expected = priceOf(cart, cashRounding, allCash)!;
     setCompleting(true);
-    setFailed(false);
     try {
       const done = await api<SaleDto>("/sales", {
         method: "POST",
@@ -90,15 +98,21 @@ export function Checkout({ session }: { session: SessionDto }) {
           expectedTotal: expected.total,
         },
       });
-      cartApi.clear();
+      cartApi.completed();
       setDialog(null);
       setSale(done);
       void queryClient.invalidateQueries({ queryKey: ["sales"] });
       void queryClient.invalidateQueries({ queryKey: ["variant-search"] });
     } catch (e) {
-      if (!(e instanceof ApiError) || e.status === 0 || e.status >= 500) {
-        setFailed(true); // keep the key: Retry sends the same request (PRD §5.4)
-      } else if (e.code === "TOTAL_MISMATCH") {
+      // No answer: the cart stays locked with its key, so Retry sends the same request (PRD §5.4).
+      if (!(e instanceof ApiError) || e.status === 0 || e.status >= 500) return;
+      if (e.code === "IDEMPOTENCY_KEY_REUSED") {
+        // Shouldn't happen while the cart is locked. Stay locked rather than risk a second sale.
+        toast.error("This sale may already be recorded. Check Recent sales before doing anything else.", { duration: Infinity });
+        return;
+      }
+      cartApi.rejected(); // a definite rejection: nothing was recorded, so the cart can change again
+      if (e.code === "TOTAL_MISMATCH") {
         setDialog(null);
         setMismatch({ shown: expected.total, details: e.details as TotalMismatchDetails });
       } else if (e.code === "INSUFFICIENT_STOCK") {
@@ -125,11 +139,13 @@ export function Checkout({ session }: { session: SessionDto }) {
   return (
     <div className="flex h-svh flex-col">
       <TopBar session={session} onCash={() => setDialog("cash")} />
-      {/* Side by side from 1024 px (desktop, landscape tablet); stacked half and half below. */}
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_27rem]">
-        <ProductBrowser inputRef={searchRef} storeId={session.store.id} allowNegative={allowNegative} inCart={inCart} onAdd={cartApi.add} />
+      {/* Side by side from 1024 px (desktop, landscape tablet). Below that the cart sits under the
+          catalogue, sized to its content with the lines capped. The catalogue never drops below 12rem; on short
+          screens (phone in landscape) the cart scrolls instead. */}
+      <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(12rem,1fr)_minmax(0,auto)] lg:grid-cols-[minmax(0,1fr)_24rem] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_27rem]">
+        <ProductBrowser inputRef={searchRef} storeId={session.store.id} allowNegative={allowNegative} inCart={inCart} onAdd={(item) => unlocked() && (cartApi.add(item), true)} />
 
-        <aside className="bg-background flex min-h-0 flex-col border-t shadow-[0_-4px_12px_-8px_rgb(0_0_0/0.15)] lg:border-t-0 lg:border-l lg:shadow-none">
+        <aside className="bg-background flex min-h-0 flex-col border-t max-lg:overflow-y-auto shadow-[0_-4px_12px_-8px_rgb(0_0_0/0.15)] lg:border-t-0 lg:border-l lg:shadow-none">
           {/* Header: sale, customer, hold */}
           <div className="flex items-center gap-2 border-b px-4 py-3">
             <div className="min-w-0 flex-1">
@@ -137,11 +153,11 @@ export function Checkout({ session }: { session: SessionDto }) {
               <p className="text-muted-foreground text-xs">{units ? `${units} item${units === 1 ? "" : "s"}` : "Empty"}</p>
             </div>
             {heldApi.held.length > 0 && (
-              <Button variant="outline" size="sm" onClick={() => setDialog("held")}>
+              <Button variant="outline" size="sm" disabled={locked} onClick={() => setDialog("held")}>
                 Held <span className="bg-primary text-primary-foreground rounded-full px-1.5 text-[11px]">{heldApi.held.length}</span>
               </Button>
             )}
-            <Button variant="outline" size="sm" disabled={!cart.lines.length} onClick={hold} title="Put this sale on hold and serve the next customer">
+            <Button variant="outline" size="sm" disabled={!cart.lines.length || locked} onClick={hold} title="Put this sale on hold and serve the next customer">
               <PauseCircle /> Hold
             </Button>
             <ConfirmButton
@@ -149,7 +165,7 @@ export function Checkout({ session }: { session: SessionDto }) {
               size="icon"
               aria-label="Clear cart"
               title="Clear this sale?"
-              disabled={!cart.lines.length}
+              disabled={!cart.lines.length || locked}
               description="All items, discounts and payments in this sale are removed."
               confirmLabel="Clear sale"
               destructive
@@ -158,7 +174,7 @@ export function Checkout({ session }: { session: SessionDto }) {
               <Trash2 />
             </ConfirmButton>
           </div>
-          <button type="button" onClick={() => setDialog("customer")} className="hover:bg-muted flex items-center gap-3 border-b px-4 py-2.5 text-left text-sm">
+          <button type="button" onClick={() => unlocked() && setDialog("customer")} className="hover:bg-muted flex items-center gap-3 border-b px-4 py-2.5 text-left text-sm">
             <span className="bg-muted flex size-8 items-center justify-center rounded-full">
               <User className="size-4" />
             </span>
@@ -171,10 +187,10 @@ export function Checkout({ session }: { session: SessionDto }) {
           </button>
 
           {/* Lines */}
-          <ul className="min-h-0 flex-1 overflow-y-auto">
+          <ul className="max-h-28 min-h-0 flex-1 overflow-y-auto sm:max-h-44 lg:max-h-none">
             {cart.lines.length === 0 && (
-              <li className="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 p-8 text-center text-sm">
-                <ShoppingBasket className="size-10 opacity-40" />
+              <li className="text-muted-foreground flex h-full flex-col items-center justify-center gap-2 p-4 text-center text-sm lg:p-8">
+                <ShoppingBasket className="hidden size-10 opacity-40 lg:block" />
                 Scan a barcode or tap a product to start a sale.
               </li>
             )}
@@ -199,7 +215,7 @@ export function Checkout({ session }: { session: SessionDto }) {
                   </div>
                   <div className="mt-2 flex items-center gap-1">
                     <div className="flex items-center rounded-lg border">
-                      <Button variant="ghost" size="icon" className="size-9 rounded-r-none" aria-label="One less" onClick={() => cartApi.setQuantity(l.item.variantId, l.quantity - 1)} disabled={l.quantity <= 1}>
+                      <Button variant="ghost" size="icon" className="size-9 rounded-r-none" aria-label="One less" onClick={() => cartApi.setQuantity(l.item.variantId, l.quantity - 1)} disabled={l.quantity <= 1 || locked}>
                         <Minus />
                       </Button>
                       <Input
@@ -207,9 +223,10 @@ export function Checkout({ session }: { session: SessionDto }) {
                         aria-label={`Quantity of ${itemName(l.item)}`}
                         className="h-9 w-12 rounded-none border-0 border-x text-center tabular-nums shadow-none focus-visible:ring-0"
                         value={l.quantity}
+                        disabled={locked}
                         onChange={(e) => /^\d{0,6}$/.test(e.target.value) && cartApi.setQuantity(l.item.variantId, Number(e.target.value) || 1)}
                       />
-                      <Button variant="ghost" size="icon" className="size-9 rounded-l-none" aria-label="One more" onClick={() => cartApi.setQuantity(l.item.variantId, l.quantity + 1)}>
+                      <Button variant="ghost" size="icon" className="size-9 rounded-l-none" aria-label="One more" disabled={locked} onClick={() => cartApi.setQuantity(l.item.variantId, l.quantity + 1)}>
                         <Plus />
                       </Button>
                     </div>
@@ -220,12 +237,13 @@ export function Checkout({ session }: { session: SessionDto }) {
                           size="icon"
                           className="size-9"
                           aria-label={`Discount on ${itemName(l.item)}`}
+                          disabled={locked}
                           onClick={() => setDialog({ line: l })}
                         >
                           <Percent />
                         </Button>
                       )}
-                      <Button variant="ghost" size="icon" className="size-9" aria-label={`Remove ${itemName(l.item)}`} onClick={() => cartApi.remove(l.item.variantId)}>
+                      <Button variant="ghost" size="icon" className="size-9" aria-label={`Remove ${itemName(l.item)}`} disabled={locked} onClick={() => cartApi.remove(l.item.variantId)}>
                         <X />
                       </Button>
                     </span>
@@ -237,12 +255,18 @@ export function Checkout({ session }: { session: SessionDto }) {
 
           {/* Totals and pay */}
           <div className="bg-muted/40 grid gap-1.5 border-t p-4 text-sm">
-            <Row label="Subtotal" value={priced ? ks(priced.subtotal) : "—"} />
-            {priced && Number(priced.lineDiscountTotal) > 0 && <Row label="Item discounts" value={`−${ks(priced.lineDiscountTotal)}`} tone />}
+            {failed && (
+              <p role="status" className="mb-1 flex items-start gap-2 rounded-md bg-amber-50 p-2 text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+                Cart locked. The last sale may have gone through. Open Pay and press Retry.
+              </p>
+            )}
+            <Row label="Subtotal" value={priced ? `${ks(priced.subtotal)} Ks` : "—"} />
+            {priced && Number(priced.lineDiscountTotal) > 0 && <Row label="Item discounts" value={`−${ks(priced.lineDiscountTotal)} Ks`} tone />}
             {priced && cart.cartDiscount && (
-              <button type="button" onClick={() => setDialog("cart-discount")} className="flex justify-between tabular-nums hover:underline">
+              <button type="button" disabled={locked} onClick={() => setDialog("cart-discount")} className="flex justify-between tabular-nums hover:underline">
                 <span>Cart discount {cart.cartDiscount.type === "PERCENT" ? `(${cart.cartDiscount.value}%)` : ""}</span>
-                <span className="text-green-700 dark:text-green-400">−{ks(priced.cartDiscount)}</span>
+                <span className="text-green-700 dark:text-green-400">−{ks(priced.cartDiscount)} Ks</span>
               </button>
             )}
             <div className="mt-1 flex items-baseline justify-between border-t pt-2">
@@ -251,11 +275,11 @@ export function Checkout({ session }: { session: SessionDto }) {
             </div>
             <div className="mt-2 flex gap-2">
               {canDiscount && (
-                <Button variant="outline" className="h-14 px-4" disabled={!cart.lines.length} onClick={() => setDialog("cart-discount")}>
+                <Button variant="outline" className="h-14 px-4" disabled={!cart.lines.length || locked} onClick={() => setDialog("cart-discount")}>
                   <Percent /> {cart.cartDiscount ? "Edit" : "Discount"}
                 </Button>
               )}
-              <Button className="h-14 flex-1 text-lg font-semibold" disabled={!cart.lines.length || !priced} onClick={() => setDialog("pay")}>
+              <Button className="h-14 flex-1 text-lg font-semibold" disabled={!canPay} onClick={() => setDialog("pay")}>
                 Pay <kbd className="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-normal">F9</kbd>
               </Button>
             </div>
@@ -272,7 +296,7 @@ export function Checkout({ session }: { session: SessionDto }) {
           onComplete={complete}
           completing={completing}
           failed={failed && online}
-          onClose={() => (setDialog(null), setFailed(false))}
+          onClose={() => setDialog(null)}
         />
       )}
       {dialog === "customer" && <CustomerDialog onPick={cartApi.setCustomer} onClose={() => setDialog(null)} />}
