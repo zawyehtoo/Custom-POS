@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useSignOut } from "@/lib/auth";
 import { showApiError } from "@/lib/forms";
 
 const schema = changePasswordSchema
@@ -21,7 +21,8 @@ const schema = changePasswordSchema
 
 export default function ChangePasswordPage() {
   const router = useRouter();
-  const { me, loading, reload, logout } = useAuth();
+  const { me, loading, reload } = useAuth();
+  const signOut = useSignOut();
   const form = useForm<z.input<typeof schema>>({ resolver: zodResolver(schema) });
   const { errors, isSubmitting } = form.formState;
   const forced = me?.user.mustChangePassword;
@@ -69,7 +70,7 @@ export default function ChangePasswordPage() {
           </Field>
           <SubmitButton pending={isSubmitting}>Save password</SubmitButton>
           {forced ? (
-            <Button type="button" variant="ghost" onClick={() => logout().then(() => router.replace("/login"))}>
+            <Button type="button" variant="ghost" onClick={signOut}>
               Sign out
             </Button>
           ) : (

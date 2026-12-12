@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Banknote, LayoutDashboard, Lock, ReceiptText, WifiOff } from "lucide-react";
+import { ArrowLeft, Banknote, LayoutDashboard, Lock, LogOut, ReceiptText, WifiOff } from "lucide-react";
 import type { SessionDto } from "@zawyehtoo/shared";
+import { ConfirmButton } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useSignOut } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 export const useCurrentSession = () =>
@@ -48,9 +49,15 @@ function Clock({ timeZone }: { timeZone: string }) {
 }
 
 /** Store · register · cashier, connection status, and the session actions (PRD §9.2 checkout top bar). */
-export function TopBar({ session, onCash, back }: { session: SessionDto; onCash?: () => void; back?: boolean }) {
+export function TopBar({ session, onCash, back, cartInUse }: { session: SessionDto; onCash?: () => void; back?: boolean; cartInUse?: boolean }) {
   const online = useOnline();
   const { me, can } = useAuth();
+  const signOut = useSignOut();
+  const signOutLabel = (
+    <>
+      <LogOut /> <span className="sr-only lg:not-sr-only">Sign out</span>
+    </>
+  );
   const timeZone = me?.stores.find((s) => s.id === session.store.id)?.timezone ?? "Asia/Yangon";
   return (
     <>
@@ -96,6 +103,23 @@ export function TopBar({ session, onCash, back }: { session: SessionDto; onCash?
               <LayoutDashboard />
             </Link>
           </Button>
+          {/* The register stays open and the cart stays saved on this till for when they sign back in. */}
+          {cartInUse ? (
+            <ConfirmButton
+              variant="ghost"
+              size="sm"
+              title="Sign out?"
+              description="Your cart stays on this till for when you sign back in."
+              confirmLabel="Sign out"
+              onConfirm={signOut}
+            >
+              {signOutLabel}
+            </ConfirmButton>
+          ) : (
+            <Button variant="ghost" size="sm" onClick={signOut} title="Sign out">
+              {signOutLabel}
+            </Button>
+          )}
         </nav>
       </header>
       {!online && (

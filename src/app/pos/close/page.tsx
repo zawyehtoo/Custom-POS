@@ -1,8 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Printer } from "lucide-react";
 import type { ClosedSessionDto } from "@zawyehtoo/shared";
 import { EmptyState, Field, LoadingRows } from "@/components/common";
@@ -13,12 +11,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api, errorMessage } from "@/lib/api";
+import { useSignOut } from "@/lib/auth";
 import { TopBar, useCurrentSession } from "../shared";
 
 /** PRD §9.2 close register: blind count first, then the summary. */
 export default function CloseRegisterPage() {
-  const router = useRouter();
-  const queryClient = useQueryClient();
+  const signOut = useSignOut();
   const current = useCurrentSession();
   const [counted, setCounted] = useState("");
   const [note, setNote] = useState("");
@@ -39,14 +37,8 @@ export default function CloseRegisterPage() {
               <Button variant="outline" className="h-12" onClick={printNow}>
                 <Printer /> Print summary
               </Button>
-              <Button
-                className="h-12 flex-1"
-                onClick={async () => {
-                  await queryClient.invalidateQueries({ queryKey: ["sessions", "current"] });
-                  router.push("/pos");
-                }}
-              >
-                Done
+              <Button className="h-12 flex-1" onClick={signOut}>
+                Done — sign out
               </Button>
             </div>
           </CardContent>

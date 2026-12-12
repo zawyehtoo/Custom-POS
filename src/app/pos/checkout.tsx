@@ -138,7 +138,7 @@ export function Checkout({ session }: { session: SessionDto }) {
 
   return (
     <div className="flex h-svh flex-col">
-      <TopBar session={session} onCash={() => setDialog("cash")} />
+      <TopBar session={session} onCash={() => setDialog("cash")} cartInUse={cart.lines.length > 0 || locked} />
       {/* Side by side from 1024 px (desktop, landscape tablet). Below that the cart sits under the
           catalogue, sized to its content with the lines capped. The catalogue never drops below 12rem; on short
           screens (phone in landscape) the cart scrolls instead. */}
