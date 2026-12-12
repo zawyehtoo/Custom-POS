@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useSignOut } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 const NAV: { href: string; label: string; icon: typeof Home; permission?: PermissionKey[] }[] = [
@@ -38,7 +38,8 @@ const NAV: { href: string; label: string; icon: typeof Home; permission?: Permis
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { me, loading, can, logout } = useAuth();
+  const { me, loading, can } = useAuth();
+  const signOut = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -111,7 +112,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <DropdownMenuItem onSelect={() => router.push("/change-password")}>
                   <KeyRound /> Change password
                 </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => logout().then(() => router.replace("/login"))}>
+                <DropdownMenuItem onSelect={signOut}>
                   <LogOut /> Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
