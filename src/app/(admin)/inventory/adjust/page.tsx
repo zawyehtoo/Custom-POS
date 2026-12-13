@@ -38,6 +38,8 @@ export default function AdjustPage({ searchParams }: { searchParams: Promise<{ s
   const { me } = useAuth();
   const stores = useStoresWith("inventory.adjust");
   const initial = use(searchParams).storeId;
+  // One key per form, so a retried submit after a lost response is applied once (BR-019).
+  const [requestKey] = useState(() => crypto.randomUUID());
   const [storeId, setStoreId] = useState(stores.some((s) => s.id === initial) ? initial! : (stores[0]?.id ?? ""));
   const [reason, setReason] = useState<AdjustmentReason>("COUNT_CORRECTION");
   const [note, setNote] = useState("");
@@ -74,7 +76,7 @@ export default function AdjustPage({ searchParams }: { searchParams: Promise<{ s
       return;
     }
     try {
-      await api("/inventory/adjustments", { method: "POST", body: parsed.data });
+      await api("/inventory/adjustments", { method: "POST", body: parsed.data, headers: { "Idempotency-Key": requestKey } });
       await queryClient.invalidateQueries({ queryKey: ["inventory"] });
       toast.success(`Stock adjusted in ${storeName}`);
       router.push(`/inventory?storeId=${storeId}`);

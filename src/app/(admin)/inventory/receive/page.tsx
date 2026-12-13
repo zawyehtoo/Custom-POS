@@ -28,6 +28,8 @@ export default function ReceivePage({ searchParams }: { searchParams: Promise<{ 
   const queryClient = useQueryClient();
   const stores = useStoresWith("inventory.receive");
   const initial = use(searchParams).storeId;
+  // One key per form, so a retried submit after a lost response is applied once (BR-019).
+  const [requestKey] = useState(() => crypto.randomUUID());
   const [storeId, setStoreId] = useState(stores.some((s) => s.id === initial) ? initial! : (stores[0]?.id ?? ""));
   const [supplierName, setSupplierName] = useState("");
   const [reference, setReference] = useState("");
@@ -68,7 +70,7 @@ export default function ReceivePage({ searchParams }: { searchParams: Promise<{ 
       return;
     }
     try {
-      const receipt = await api<ReceiptDto>("/inventory/receipts", { method: "POST", body: parsed.data });
+      const receipt = await api<ReceiptDto>("/inventory/receipts", { method: "POST", body: parsed.data, headers: { "Idempotency-Key": requestKey } });
       await queryClient.invalidateQueries({ queryKey: ["inventory"] });
       await queryClient.invalidateQueries({ queryKey: ["products"] });
       toast.success(`Received ${lines.length} item${lines.length === 1 ? "" : "s"} into ${storeName}`);
