@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { createStoreSchema, type CreateStoreInput, type StoreDto } from "@zawyehtoo/shared";
 import { toast } from "sonner";
-import { EmptyState, ErrorState, Field, LoadingRows, PageHeader, StatusBadge, SubmitButton } from "@/components/common";
+import { EmptyState, ErrorState, Field, LoadingRows, PageHeader, Paged, StatusBadge, SubmitButton } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -47,28 +47,32 @@ export default function StoresPage() {
           ) : stores.data.length === 0 ? (
             <EmptyState title="No stores yet" />
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="hidden sm:table-cell">Phone</TableHead>
-                  <TableHead>Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {stores.data.map((s) => (
-                  <TableRow key={s.id} className="cursor-pointer" onClick={() => router.push(`/stores/${s.id}`)}>
-                    <TableCell className="font-mono">{s.code}</TableCell>
-                    <TableCell className="font-medium">{s.name}</TableCell>
-                    <TableCell className="hidden sm:table-cell">{s.phone ?? "—"}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={s.status} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <Paged rows={stores.data}>
+              {(rows) => (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Code</TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead className="hidden sm:table-cell">Phone</TableHead>
+                      <TableHead>Status</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((s) => (
+                      <TableRow key={s.id} className="cursor-pointer" onClick={() => router.push(`/stores/${s.id}`)}>
+                        <TableCell className="font-mono">{s.code}</TableCell>
+                        <TableCell className="font-medium">{s.name}</TableCell>
+                        <TableCell className="hidden sm:table-cell">{s.phone ?? "—"}</TableCell>
+                        <TableCell>
+                          <StatusBadge status={s.status} />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </Paged>
           )}
         </CardContent>
       </Card>

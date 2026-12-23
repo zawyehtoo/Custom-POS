@@ -6,7 +6,7 @@ import { useDeferredValue, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import type { Paginated, UserDto } from "@zawyehtoo/shared";
-import { EmptyState, ErrorState, LoadingRows, PageHeader, Pagination, StatusBadge } from "@/components/common";
+import { DEFAULT_PAGE_SIZE, EmptyState, ErrorState, LoadingRows, PageHeader, Pagination, StatusBadge } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,11 +27,12 @@ export default function EmployeesPage() {
   const [status, setStatus] = useState(ALL);
   const [storeId, setStoreId] = useState(ALL);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const deferredSearch = useDeferredValue(search);
 
   const query = {
     page,
-    pageSize: 50,
+    pageSize,
     search: deferredSearch.trim(),
     status: status === ALL ? undefined : status,
     storeId: storeId === ALL ? undefined : storeId,
@@ -139,7 +140,7 @@ export default function EmployeesPage() {
                   ))}
                 </TableBody>
               </Table>
-              <Pagination page={page} pageSize={users.data.pageSize} total={users.data.total} onPage={setPage} />
+              <Pagination page={page} pageSize={users.data.pageSize} total={users.data.total} onPage={setPage} onPageSize={(n) => (setPageSize(n), setPage(1))} />
             </>
           )}
         </CardContent>

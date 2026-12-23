@@ -4,7 +4,7 @@ import Link from "next/link";
 import { use } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReceiptDto } from "@zawyehtoo/shared";
-import { ErrorState, LoadingRows, PageHeader } from "@/components/common";
+import { ErrorState, LoadingRows, PageHeader, Paged } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -53,46 +53,50 @@ export default function ReceiptPage({ params }: { params: Promise<{ id: string }
         </Card>
         <Card>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Item</TableHead>
-                  <TableHead className="text-right">Quantity</TableHead>
+            <Paged rows={r.items!}>
+              {(rows) => (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Item</TableHead>
+                      <TableHead className="text-right">Quantity</TableHead>
+                      {r.total !== null && (
+                        <>
+                          <TableHead className="text-right">Unit cost</TableHead>
+                          <TableHead className="text-right">Line total</TableHead>
+                        </>
+                      )}
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((i) => (
+                      <TableRow key={i.variant.id}>
+                        <TableCell>
+                          {itemName(i.variant)}
+                          <span className="text-muted-foreground block font-mono text-xs">{i.variant.sku}</span>
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{formatQty(i.quantity)}</TableCell>
+                        {r.total !== null && (
+                          <>
+                            <TableCell className="text-right tabular-nums">{formatKs(i.unitCost!)}</TableCell>
+                            <TableCell className="text-right tabular-nums">{formatKs(i.lineTotal!)}</TableCell>
+                          </>
+                        )}
+                      </TableRow>
+                    ))}
+                  </TableBody>
                   {r.total !== null && (
-                    <>
-                      <TableHead className="text-right">Unit cost</TableHead>
-                      <TableHead className="text-right">Line total</TableHead>
-                    </>
+                    <TableFooter>
+                      <TableRow>
+                        <TableCell colSpan={4} className="text-right">
+                          Total <span className="ml-2 font-semibold tabular-nums">{formatKs(r.total)}</span>
+                        </TableCell>
+                      </TableRow>
+                    </TableFooter>
                   )}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {r.items!.map((i) => (
-                  <TableRow key={i.variant.id}>
-                    <TableCell>
-                      {itemName(i.variant)}
-                      <span className="text-muted-foreground block font-mono text-xs">{i.variant.sku}</span>
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{formatQty(i.quantity)}</TableCell>
-                    {r.total !== null && (
-                      <>
-                        <TableCell className="text-right tabular-nums">{formatKs(i.unitCost!)}</TableCell>
-                        <TableCell className="text-right tabular-nums">{formatKs(i.lineTotal!)}</TableCell>
-                      </>
-                    )}
-                  </TableRow>
-                ))}
-              </TableBody>
-              {r.total !== null && (
-                <TableFooter>
-                  <TableRow>
-                    <TableCell colSpan={4} className="text-right">
-                      Total <span className="ml-2 font-semibold tabular-nums">{formatKs(r.total)}</span>
-                    </TableCell>
-                  </TableRow>
-                </TableFooter>
+                </Table>
               )}
-            </Table>
+            </Paged>
           </CardContent>
         </Card>
       </div>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useState } from "react";
+import { Fragment, use, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Download, Loader2 } from "lucide-react";
 import {
@@ -13,7 +13,7 @@ import {
   type SessionsReportDto,
 } from "@zawyehtoo/shared";
 import { toast } from "sonner";
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from "@/components/common";
+import { EmptyState, ErrorState, LoadingRows, PageHeader, Paged } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -192,7 +192,8 @@ function Report<T extends { rows: unknown[] }>({
   if (report.isPending) return <LoadingRows rows={6} />;
   if (report.isError) return <ErrorState error={report.error} onRetry={() => report.refetch()} />;
   if (report.data.rows.length === 0) return <EmptyState title={empty} />;
-  return render(report.data);
+  // A new report starts on its first page.
+  return <Fragment key={JSON.stringify(request)}>{render(report.data)}</Fragment>;
 }
 
 function SalesReport({ data }: { data: SalesReportDto }) {
@@ -215,41 +216,45 @@ function SalesReport({ data }: { data: SalesReportDto }) {
   );
   return (
     <div className="grid gap-3">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>{GROUP_LABELS[data.groupBy]}</TableHead>
-            <TableHead className="hidden text-right sm:table-cell">Transactions</TableHead>
-            {product && <TableHead className="hidden text-right sm:table-cell">Quantity</TableHead>}
-            {byMethod ? (
-              <TableHead className="text-right">Collected (Ks)</TableHead>
-            ) : (
-              <>
-                <TableHead className="hidden text-right lg:table-cell">Gross (Ks)</TableHead>
-                <TableHead className="hidden text-right lg:table-cell">Discounts (Ks)</TableHead>
-                <TableHead className="text-right">Net sales (Ks)</TableHead>
-              </>
-            )}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.rows.map((r) => (
-            <TableRow key={r.key}>
-              <TableCell className="whitespace-normal">
-                {data.groupBy === "day" ? formatDate(r.key, "UTC") : r.label}
-                {r.detail && <span className="text-muted-foreground block text-xs">{r.detail}</span>}
-              </TableCell>
-              {figures(r)}
-            </TableRow>
-          ))}
-        </TableBody>
-        <TableFooter>
-          <TableRow className="font-semibold">
-            <TableCell>Total</TableCell>
-            {figures(data.totals)}
-          </TableRow>
-        </TableFooter>
-      </Table>
+      <Paged rows={data.rows}>
+        {(rows) => (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{GROUP_LABELS[data.groupBy]}</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">Transactions</TableHead>
+                {product && <TableHead className="hidden text-right sm:table-cell">Quantity</TableHead>}
+                {byMethod ? (
+                  <TableHead className="text-right">Collected (Ks)</TableHead>
+                ) : (
+                  <>
+                    <TableHead className="hidden text-right lg:table-cell">Gross (Ks)</TableHead>
+                    <TableHead className="hidden text-right lg:table-cell">Discounts (Ks)</TableHead>
+                    <TableHead className="text-right">Net sales (Ks)</TableHead>
+                  </>
+                )}
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((r) => (
+                <TableRow key={r.key}>
+                  <TableCell className="whitespace-normal">
+                    {data.groupBy === "day" ? formatDate(r.key, "UTC") : r.label}
+                    {r.detail && <span className="text-muted-foreground block text-xs">{r.detail}</span>}
+                  </TableCell>
+                  {figures(r)}
+                </TableRow>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow className="font-semibold">
+                <TableCell>Total</TableCell>
+                {figures(data.totals)}
+              </TableRow>
+            </TableFooter>
+          </Table>
+        )}
+      </Paged>
       {byMethod && (
         <p className="text-muted-foreground text-xs">
           Amounts collected include cash rounding (±{ks(Math.abs(Number(data.totals.roundingAdjustment)))} Ks), so they can differ from net sales.
@@ -262,48 +267,52 @@ function SalesReport({ data }: { data: SalesReportDto }) {
 function InventoryReport({ data, showStore }: { data: InventoryReportDto; showStore: boolean }) {
   const showCost = data.rows.some((r) => r.value !== undefined);
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Item</TableHead>
-          {showStore && <TableHead className="hidden lg:table-cell">Store</TableHead>}
-          <TableHead className="text-right">On hand</TableHead>
-          <TableHead className="hidden text-right sm:table-cell">Threshold</TableHead>
-          {showCost && <TableHead className="hidden text-right xl:table-cell">Unit cost (Ks)</TableHead>}
-          {showCost && <TableHead className="hidden text-right lg:table-cell">Value (Ks)</TableHead>}
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.rows.map((r) => (
-          <TableRow key={`${r.storeId}-${r.variantId}`}>
-            <TableCell className="whitespace-normal">
-              <span className="mr-2">{r.name}</span>
-              {r.low && <StockBadge status={Number(r.quantity) <= 0 ? "OUT" : "LOW"} />}
-              <span className="text-muted-foreground block text-xs">{r.sku}</span>
-            </TableCell>
-            {showStore && <TableCell className="hidden lg:table-cell">{r.storeName}</TableCell>}
-            <TableCell className={num}>
-              {formatQty(r.quantity)} <span className="text-muted-foreground text-xs">{r.unit}</span>
-            </TableCell>
-            <TableCell className={cn(num, "hidden sm:table-cell")}>{r.threshold == null ? "—" : formatQty(r.threshold)}</TableCell>
-            {showCost && <TableCell className={cn(num, "hidden xl:table-cell")}>{money(r.unitCost)}</TableCell>}
-            {showCost && <TableCell className={cn(num, "hidden lg:table-cell")}>{money(r.value)}</TableCell>}
-          </TableRow>
-        ))}
-      </TableBody>
-      <TableFooter>
-        <TableRow className="font-semibold">
-          <TableCell className="whitespace-normal">
-            Total · {data.totals.lines.toLocaleString("en-US")} items, {data.totals.lowCount.toLocaleString("en-US")} low
-          </TableCell>
-          {showStore && <TableCell className="hidden lg:table-cell" />}
-          <TableCell className={num}>{formatQty(data.totals.quantity)}</TableCell>
-          <TableCell className="hidden sm:table-cell" />
-          {showCost && <TableCell className="hidden xl:table-cell" />}
-          {showCost && <TableCell className={cn(num, "hidden lg:table-cell")}>{money(data.totals.value)}</TableCell>}
-        </TableRow>
-      </TableFooter>
-    </Table>
+    <Paged rows={data.rows}>
+      {(rows) => (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Item</TableHead>
+              {showStore && <TableHead className="hidden lg:table-cell">Store</TableHead>}
+              <TableHead className="text-right">On hand</TableHead>
+              <TableHead className="hidden text-right sm:table-cell">Threshold</TableHead>
+              {showCost && <TableHead className="hidden text-right xl:table-cell">Unit cost (Ks)</TableHead>}
+              {showCost && <TableHead className="hidden text-right lg:table-cell">Value (Ks)</TableHead>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((r) => (
+              <TableRow key={`${r.storeId}-${r.variantId}`}>
+                <TableCell className="whitespace-normal">
+                  <span className="mr-2">{r.name}</span>
+                  {r.low && <StockBadge status={Number(r.quantity) <= 0 ? "OUT" : "LOW"} />}
+                  <span className="text-muted-foreground block text-xs">{r.sku}</span>
+                </TableCell>
+                {showStore && <TableCell className="hidden lg:table-cell">{r.storeName}</TableCell>}
+                <TableCell className={num}>
+                  {formatQty(r.quantity)} <span className="text-muted-foreground text-xs">{r.unit}</span>
+                </TableCell>
+                <TableCell className={cn(num, "hidden sm:table-cell")}>{r.threshold == null ? "—" : formatQty(r.threshold)}</TableCell>
+                {showCost && <TableCell className={cn(num, "hidden xl:table-cell")}>{money(r.unitCost)}</TableCell>}
+                {showCost && <TableCell className={cn(num, "hidden lg:table-cell")}>{money(r.value)}</TableCell>}
+              </TableRow>
+            ))}
+          </TableBody>
+          <TableFooter>
+            <TableRow className="font-semibold">
+              <TableCell className="whitespace-normal">
+                Total · {data.totals.lines.toLocaleString("en-US")} items, {data.totals.lowCount.toLocaleString("en-US")} low
+              </TableCell>
+              {showStore && <TableCell className="hidden lg:table-cell" />}
+              <TableCell className={num}>{formatQty(data.totals.quantity)}</TableCell>
+              <TableCell className="hidden sm:table-cell" />
+              {showCost && <TableCell className="hidden xl:table-cell" />}
+              {showCost && <TableCell className={cn(num, "hidden lg:table-cell")}>{money(data.totals.value)}</TableCell>}
+            </TableRow>
+          </TableFooter>
+        </Table>
+      )}
+    </Paged>
   );
 }
 
@@ -322,62 +331,66 @@ function Difference({ value }: { value: string | null }) {
 
 function SessionsReport({ data, showStore }: { data: SessionsReportDto; showStore: boolean }) {
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Register</TableHead>
-          <TableHead className="hidden lg:table-cell">Opened by</TableHead>
-          <TableHead className="hidden sm:table-cell">Opened</TableHead>
-          <TableHead>Closed</TableHead>
-          <TableHead className="hidden text-right xl:table-cell">Expected (Ks)</TableHead>
-          <TableHead className="hidden text-right xl:table-cell">Counted (Ks)</TableHead>
-          <TableHead className="text-right">Difference (Ks)</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        {data.rows.map((s) => (
-          <TableRow key={s.id}>
-            <TableCell className="whitespace-normal">
-              {showStore ? `${s.storeName} · ${s.registerName}` : s.registerName}
-              <span className="text-muted-foreground block text-xs lg:hidden">{s.openedBy}</span>
-            </TableCell>
-            <TableCell className="hidden lg:table-cell">{s.openedBy}</TableCell>
-            <TableCell className="hidden text-xs tabular-nums sm:table-cell">{formatDateTime(s.openedAt, s.timezone)}</TableCell>
-            <TableCell className="text-xs tabular-nums">
-              {s.closedAt ? (
-                <>
-                  {formatDateTime(s.closedAt, s.timezone)}
-                  {s.forceClosed && <span className="text-muted-foreground block">force closed</span>}
-                </>
-              ) : (
-                <Badge variant="outline" className="border-green-300 text-green-700 dark:text-green-400">
-                  Open
-                </Badge>
-              )}
-            </TableCell>
-            <TableCell className={cn(num, "hidden xl:table-cell")}>{money(s.expectedCash)}</TableCell>
-            <TableCell className={cn(num, "hidden xl:table-cell")}>{money(s.countedCash)}</TableCell>
-            <TableCell className={num}>
-              <Difference value={s.difference} />
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-      <TableFooter>
-        <TableRow className="font-semibold">
-          <TableCell className="whitespace-normal">
-            Total · {data.totals.sessions} closed {data.totals.sessions === 1 ? "session" : "sessions"}
-          </TableCell>
-          <TableCell className="hidden lg:table-cell" />
-          <TableCell className="hidden sm:table-cell" />
-          <TableCell />
-          <TableCell className={cn(num, "hidden xl:table-cell")}>{ks(data.totals.expectedCash)}</TableCell>
-          <TableCell className={cn(num, "hidden xl:table-cell")}>{ks(data.totals.countedCash)}</TableCell>
-          <TableCell className={num}>
-            <Difference value={data.totals.difference} />
-          </TableCell>
-        </TableRow>
-      </TableFooter>
-    </Table>
+    <Paged rows={data.rows}>
+      {(rows) => (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Register</TableHead>
+              <TableHead className="hidden lg:table-cell">Opened by</TableHead>
+              <TableHead className="hidden sm:table-cell">Opened</TableHead>
+              <TableHead>Closed</TableHead>
+              <TableHead className="hidden text-right xl:table-cell">Expected (Ks)</TableHead>
+              <TableHead className="hidden text-right xl:table-cell">Counted (Ks)</TableHead>
+              <TableHead className="text-right">Difference (Ks)</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((s) => (
+              <TableRow key={s.id}>
+                <TableCell className="whitespace-normal">
+                  {showStore ? `${s.storeName} · ${s.registerName}` : s.registerName}
+                  <span className="text-muted-foreground block text-xs lg:hidden">{s.openedBy}</span>
+                </TableCell>
+                <TableCell className="hidden lg:table-cell">{s.openedBy}</TableCell>
+                <TableCell className="hidden text-xs tabular-nums sm:table-cell">{formatDateTime(s.openedAt, s.timezone)}</TableCell>
+                <TableCell className="text-xs tabular-nums">
+                  {s.closedAt ? (
+                    <>
+                      {formatDateTime(s.closedAt, s.timezone)}
+                      {s.forceClosed && <span className="text-muted-foreground block">force closed</span>}
+                    </>
+                  ) : (
+                    <Badge variant="outline" className="border-green-300 text-green-700 dark:text-green-400">
+                      Open
+                    </Badge>
+                  )}
+                </TableCell>
+                <TableCell className={cn(num, "hidden xl:table-cell")}>{money(s.expectedCash)}</TableCell>
+                <TableCell className={cn(num, "hidden xl:table-cell")}>{money(s.countedCash)}</TableCell>
+                <TableCell className={num}>
+                  <Difference value={s.difference} />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+          <TableFooter>
+            <TableRow className="font-semibold">
+              <TableCell className="whitespace-normal">
+                Total · {data.totals.sessions} closed {data.totals.sessions === 1 ? "session" : "sessions"}
+              </TableCell>
+              <TableCell className="hidden lg:table-cell" />
+              <TableCell className="hidden sm:table-cell" />
+              <TableCell />
+              <TableCell className={cn(num, "hidden xl:table-cell")}>{ks(data.totals.expectedCash)}</TableCell>
+              <TableCell className={cn(num, "hidden xl:table-cell")}>{ks(data.totals.countedCash)}</TableCell>
+              <TableCell className={num}>
+                <Difference value={data.totals.difference} />
+              </TableCell>
+            </TableRow>
+          </TableFooter>
+        </Table>
+      )}
+    </Paged>
   );
 }

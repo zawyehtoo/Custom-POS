@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Eye, Pencil, Plus, Search } from "lucide-react";
 import type { RoleDto } from "@zawyehtoo/shared";
 import { toast } from "sonner";
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from "@/components/common";
+import { EmptyState, ErrorState, LoadingRows, PageHeader, Paged } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -62,23 +62,27 @@ export default function RolesPage() {
           ) : shown.length === 0 ? (
             <EmptyState title="No roles match your search" />
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="hidden sm:table-cell">Role ID</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="hidden md:table-cell">Applies to</TableHead>
-                  <TableHead className="text-right">Users</TableHead>
-                  <TableHead className="hidden xl:table-cell">Description</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {shown.map((r) => (
-                  <RoleRow key={r.id} role={r} manage={manage} />
-                ))}
-              </TableBody>
-            </Table>
+            <Paged key={term} rows={shown}>
+              {(rows) => (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="hidden sm:table-cell">Role ID</TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead className="hidden md:table-cell">Applies to</TableHead>
+                      <TableHead className="text-right">Users</TableHead>
+                      <TableHead className="hidden xl:table-cell">Description</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((r) => (
+                      <RoleRow key={r.id} role={r} manage={manage} />
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+            </Paged>
           )}
         </CardContent>
       </Card>

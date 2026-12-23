@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { PAYMENT_METHOD_LABELS, type DashboardDto } from "@zawyehtoo/shared";
-import { EmptyState, ErrorState, LoadingRows } from "@/components/common";
+import { EmptyState, ErrorState, LoadingRows, Paged } from "@/components/common";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -138,24 +138,28 @@ export function Dashboard({ params }: { params: DashboardParams }) {
                   {d.byStore.length === 0 ? (
                     <EmptyState title="No sales in this period" />
                   ) : (
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Store</TableHead>
-                          <TableHead className="text-right">Sales</TableHead>
-                          <TableHead className="text-right">Net (Ks)</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {d.byStore.map((s) => (
-                          <TableRow key={s.storeId}>
-                            <TableCell className="whitespace-normal">{s.storeName}</TableCell>
-                            <TableCell className="text-right tabular-nums">{s.transactions.toLocaleString("en-US")}</TableCell>
-                            <TableCell className="text-right tabular-nums">{ks(s.netSales)}</TableCell>
-                          </TableRow>
-                        ))}
-                      </TableBody>
-                    </Table>
+                    <Paged rows={d.byStore}>
+                      {(rows) => (
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Store</TableHead>
+                              <TableHead className="text-right">Sales</TableHead>
+                              <TableHead className="text-right">Net (Ks)</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {rows.map((s) => (
+                              <TableRow key={s.storeId}>
+                                <TableCell className="whitespace-normal">{s.storeName}</TableCell>
+                                <TableCell className="text-right tabular-nums">{s.transactions.toLocaleString("en-US")}</TableCell>
+                                <TableCell className="text-right tabular-nums">{ks(s.netSales)}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      )}
+                    </Paged>
                   )}
                 </CardContent>
               </Card>
@@ -168,24 +172,28 @@ export function Dashboard({ params }: { params: DashboardParams }) {
                     <EmptyState title="No payments in this period" />
                   ) : (
                     <>
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Method</TableHead>
-                            <TableHead className="text-right">Payments</TableHead>
-                            <TableHead className="text-right">Amount (Ks)</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {d.byPaymentMethod.map((m) => (
-                            <TableRow key={m.method}>
-                              <TableCell>{PAYMENT_METHOD_LABELS[m.method]}</TableCell>
-                              <TableCell className="text-right tabular-nums">{m.count.toLocaleString("en-US")}</TableCell>
-                              <TableCell className="text-right tabular-nums">{ks(m.amount)}</TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
+                      <Paged rows={d.byPaymentMethod}>
+                        {(rows) => (
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Method</TableHead>
+                                <TableHead className="text-right">Payments</TableHead>
+                                <TableHead className="text-right">Amount (Ks)</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {rows.map((m) => (
+                                <TableRow key={m.method}>
+                                  <TableCell>{PAYMENT_METHOD_LABELS[m.method]}</TableCell>
+                                  <TableCell className="text-right tabular-nums">{m.count.toLocaleString("en-US")}</TableCell>
+                                  <TableCell className="text-right tabular-nums">{ks(m.amount)}</TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        )}
+                      </Paged>
                       <p className="text-muted-foreground mt-3 text-xs">Amounts collected include cash rounding, so they can differ from net sales.</p>
                     </>
                   )}
@@ -206,33 +214,37 @@ export function Dashboard({ params }: { params: DashboardParams }) {
                 {d.lowStock.top.length === 0 ? (
                   <EmptyState title="Nothing is low on stock" />
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Item</TableHead>
-                        <TableHead className="hidden xl:table-cell">SKU</TableHead>
-                        <TableHead className="hidden lg:table-cell">Store</TableHead>
-                        <TableHead className="text-right">On hand</TableHead>
-                        <TableHead className="hidden text-right sm:table-cell">Threshold</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {d.lowStock.top.map((i) => (
-                        <TableRow key={`${i.storeId}-${i.variantId}`}>
-                          <TableCell className="whitespace-normal">
-                            {i.name}
-                            <span className="text-muted-foreground block text-xs xl:hidden">{i.sku}</span>
-                          </TableCell>
-                          <TableCell className="hidden xl:table-cell">{i.sku}</TableCell>
-                          <TableCell className="hidden lg:table-cell">{i.storeName}</TableCell>
-                          <TableCell className={cn("text-right tabular-nums", Number(i.quantity) <= 0 && "text-destructive")}>
-                            {formatQty(i.quantity)}
-                          </TableCell>
-                          <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatQty(i.threshold)}</TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                  <Paged rows={d.lowStock.top}>
+                    {(rows) => (
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Item</TableHead>
+                            <TableHead className="hidden xl:table-cell">SKU</TableHead>
+                            <TableHead className="hidden lg:table-cell">Store</TableHead>
+                            <TableHead className="text-right">On hand</TableHead>
+                            <TableHead className="hidden text-right sm:table-cell">Threshold</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {rows.map((i) => (
+                            <TableRow key={`${i.storeId}-${i.variantId}`}>
+                              <TableCell className="whitespace-normal">
+                                {i.name}
+                                <span className="text-muted-foreground block text-xs xl:hidden">{i.sku}</span>
+                              </TableCell>
+                              <TableCell className="hidden xl:table-cell">{i.sku}</TableCell>
+                              <TableCell className="hidden lg:table-cell">{i.storeName}</TableCell>
+                              <TableCell className={cn("text-right tabular-nums", Number(i.quantity) <= 0 && "text-destructive")}>
+                                {formatQty(i.quantity)}
+                              </TableCell>
+                              <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatQty(i.threshold)}</TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    )}
+                  </Paged>
                 )}
               </CardContent>
             </Card>

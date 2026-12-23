@@ -5,7 +5,7 @@ import { use, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Pencil } from "lucide-react";
 import type { CustomerDetailDto, Paginated, SaleDto } from "@zawyehtoo/shared";
-import { EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
+import { DEFAULT_PAGE_SIZE, EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
@@ -98,9 +98,10 @@ export default function CustomerPage({ params }: { params: Promise<{ id: string 
 
 function PurchaseHistory({ customerId }: { customerId: string }) {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const sales = useQuery({
-    queryKey: ["customers", customerId, "sales", page],
-    queryFn: () => api<Paginated<SaleDto>>(`/customers/${customerId}/sales`, { query: { page, pageSize: 20 } }),
+    queryKey: ["customers", customerId, "sales", page, pageSize],
+    queryFn: () => api<Paginated<SaleDto>>(`/customers/${customerId}/sales`, { query: { page, pageSize } }),
     placeholderData: keepPreviousData,
   });
   return (
@@ -123,7 +124,7 @@ function PurchaseHistory({ customerId }: { customerId: string }) {
         ) : (
           <>
             <SalesTable sales={sales.data.data} showCustomer={false} />
-            <Pagination page={page} pageSize={sales.data.pageSize} total={sales.data.total} onPage={setPage} />
+            <Pagination page={page} pageSize={sales.data.pageSize} total={sales.data.total} onPage={setPage} onPageSize={(n) => (setPageSize(n), setPage(1))} />
           </>
         )}
       </CardContent>
