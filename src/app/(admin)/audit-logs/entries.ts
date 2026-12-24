@@ -7,6 +7,7 @@ export const ACTION_GROUPS: { label: string; actions: Record<string, string> }[]
     label: "Sign-in and passwords",
     actions: {
       "auth.login": "Signed in",
+      "auth.logout": "Signed out",
       "auth.login_failed": "Sign-in failed",
       "auth.locked": "Account locked",
       "auth.password_changed": "Password changed",
@@ -172,8 +173,9 @@ function show(key: string, v: unknown, names: Names): string {
   if (typeof v === "boolean" || v === "true" || v === "false") return String(v) === "true" ? "Yes" : "No";
   if (Array.isArray(v)) return v.map((x) => show(key, x, names)).join("\n");
   if (v && typeof v === "object") {
+    // A stock line that names its item doesn't need the id as well.
     return Object.entries(v)
-      .filter(([, x]) => !isEmpty(x))
+      .filter(([k, x]) => !isEmpty(x) && !(k === "variantId" && "item" in v))
       .map(([k, x]) => `${fieldLabel(k)}: ${show(k, x, names)}`)
       .join(", ");
   }
@@ -222,7 +224,6 @@ export function recordLink(e: AuditLogDto): { href: string; permission: "product
   const id = e.resourceId;
   if (!id) return null;
   const after = fields(e.after);
-  // Stock entries store variant ids only; the movements page names the items.
   if (e.action.startsWith("inventory.") && e.resourceType !== "InventoryReceipt" && e.storeId) {
     const lines = Array.isArray(after.lines) ? (after.lines as Fields[]) : [{ variantId: id }];
     const variant = lines.length === 1 ? `&variantId=${String(lines[0].variantId)}` : "";
