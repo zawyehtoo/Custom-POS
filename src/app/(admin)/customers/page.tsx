@@ -5,7 +5,7 @@ import { useDeferredValue, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Plus, Search } from "lucide-react";
 import type { CustomerDto, Paginated } from "@zawyehtoo/shared";
-import { EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
+import { DEFAULT_PAGE_SIZE, EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,10 +20,11 @@ export default function CustomersPage() {
   const { can } = useAuth();
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [creating, setCreating] = useState(false);
   const deferredSearch = useDeferredValue(search);
 
-  const query = { page, pageSize: 50, search: deferredSearch.trim() };
+  const query = { page, pageSize, search: deferredSearch.trim() };
   const customers = useQuery({
     queryKey: ["customers", "list", query],
     queryFn: () => api<Paginated<CustomerDto>>("/customers", { query }),
@@ -84,7 +85,7 @@ export default function CustomersPage() {
                   ))}
                 </TableBody>
               </Table>
-              <Pagination page={page} pageSize={customers.data.pageSize} total={customers.data.total} onPage={setPage} />
+              <Pagination page={page} pageSize={customers.data.pageSize} total={customers.data.total} onPage={setPage} onPageSize={(n) => (setPageSize(n), setPage(1))} />
             </>
           )}
         </CardContent>

@@ -16,7 +16,7 @@ import {
   type VariantDto,
 } from "@zawyehtoo/shared";
 import { toast } from "sonner";
-import { ConfirmButton, ErrorState, Field, LoadingRows, PageHeader, StatusBadge, SubmitButton } from "@/components/common";
+import { ConfirmButton, ErrorState, Field, LoadingRows, PageHeader, Paged, StatusBadge, SubmitButton } from "@/components/common";
 import { ZawgyiHint } from "@/components/zawgyi";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -186,79 +186,83 @@ function VariantsCard({ product: p, readOnly, onSaved }: { product: ProductDto; 
         )}
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Variant</TableHead>
-              <TableHead>SKU</TableHead>
-              <TableHead className="text-right">Price</TableHead>
-              {showCost && <TableHead className="hidden text-right sm:table-cell">Cost</TableHead>}
-              <TableHead>Barcodes</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {p.variants.map((v) => (
-              <TableRow key={v.id} className={v.status === "ARCHIVED" ? "text-muted-foreground" : undefined}>
-                <TableCell className="font-medium">
-                  {v.name ?? <span className="text-muted-foreground font-normal">Default</span>}
-                  {v.status === "ARCHIVED" && (
-                    <span className="ml-2">
-                      <StatusBadge status="ARCHIVED" />
-                    </span>
-                  )}
-                </TableCell>
-                <TableCell className="font-mono text-xs">{v.sku}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatKs(v.price)}</TableCell>
-                {showCost && <TableCell className="hidden text-right tabular-nums sm:table-cell">{v.cost && formatKs(v.cost)}</TableCell>}
-                <TableCell>
-                  <div className="flex flex-wrap items-center gap-1">
-                    {v.barcodes.map((b) => (
-                      <Badge key={b.id} variant="outline" className="gap-1 font-mono" title={b.isInternal ? "Generated" : undefined}>
-                        {b.code}
-                        {!readOnly && (
-                          <button type="button" aria-label={`Remove barcode ${b.code}`} onClick={() => removeCode(v, b)}>
-                            <X className="size-3" />
-                          </button>
-                        )}
-                      </Badge>
-                    ))}
-                    {!readOnly && v.barcodes.length < 5 && (
-                      <>
-                        <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setAddingCode(v)}>
-                          <Plus className="size-3" /> Add
-                        </Button>
-                        <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => generate(v)}>
-                          <Barcode className="size-3" /> Generate
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  {!readOnly && (
-                    <div className="flex justify-end gap-1">
-                      <Button variant="outline" size="icon" aria-label={`Edit ${v.name ?? "variant"}`} onClick={() => setEditing(v)}>
-                        <Pencil />
-                      </Button>
-                      {can("product.archive") && p.variants.length > 1 && (
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          aria-label={`${v.status === "ACTIVE" ? "Archive" : "Restore"} ${v.name}`}
-                          title={v.status === "ACTIVE" ? "Archive" : "Restore"}
-                          onClick={() => setStatus(v, v.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE")}
-                        >
-                          {v.status === "ACTIVE" ? <Archive /> : <ArchiveRestore />}
-                        </Button>
+        <Paged rows={p.variants}>
+          {(rows) => (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Variant</TableHead>
+                  <TableHead>SKU</TableHead>
+                  <TableHead className="text-right">Price</TableHead>
+                  {showCost && <TableHead className="hidden text-right sm:table-cell">Cost</TableHead>}
+                  <TableHead>Barcodes</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((v) => (
+                  <TableRow key={v.id} className={v.status === "ARCHIVED" ? "text-muted-foreground" : undefined}>
+                    <TableCell className="font-medium">
+                      {v.name ?? <span className="text-muted-foreground font-normal">Default</span>}
+                      {v.status === "ARCHIVED" && (
+                        <span className="ml-2">
+                          <StatusBadge status="ARCHIVED" />
+                        </span>
                       )}
-                    </div>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+                    </TableCell>
+                    <TableCell className="font-mono text-xs">{v.sku}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatKs(v.price)}</TableCell>
+                    {showCost && <TableCell className="hidden text-right tabular-nums sm:table-cell">{v.cost && formatKs(v.cost)}</TableCell>}
+                    <TableCell>
+                      <div className="flex flex-wrap items-center gap-1">
+                        {v.barcodes.map((b) => (
+                          <Badge key={b.id} variant="outline" className="gap-1 font-mono" title={b.isInternal ? "Generated" : undefined}>
+                            {b.code}
+                            {!readOnly && (
+                              <button type="button" aria-label={`Remove barcode ${b.code}`} onClick={() => removeCode(v, b)}>
+                                <X className="size-3" />
+                              </button>
+                            )}
+                          </Badge>
+                        ))}
+                        {!readOnly && v.barcodes.length < 5 && (
+                          <>
+                            <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => setAddingCode(v)}>
+                              <Plus className="size-3" /> Add
+                            </Button>
+                            <Button variant="ghost" size="sm" className="h-6 px-2 text-xs" onClick={() => generate(v)}>
+                              <Barcode className="size-3" /> Generate
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      {!readOnly && (
+                        <div className="flex justify-end gap-1">
+                          <Button variant="outline" size="icon" aria-label={`Edit ${v.name ?? "variant"}`} onClick={() => setEditing(v)}>
+                            <Pencil />
+                          </Button>
+                          {can("product.archive") && p.variants.length > 1 && (
+                            <Button
+                              variant="outline"
+                              size="icon"
+                              aria-label={`${v.status === "ACTIVE" ? "Archive" : "Restore"} ${v.name}`}
+                              title={v.status === "ACTIVE" ? "Archive" : "Restore"}
+                              onClick={() => setStatus(v, v.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE")}
+                            >
+                              {v.status === "ACTIVE" ? <Archive /> : <ArchiveRestore />}
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </Paged>
       </CardContent>
       {editing && (
         <VariantDialog product={p} variant={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSaved={onSaved} />

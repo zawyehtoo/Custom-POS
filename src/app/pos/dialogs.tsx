@@ -96,7 +96,7 @@ export function CustomerDialog({ onPick, onClose }: { onPick: (c?: CustomerDto) 
   const term = useDeferredValue(q.trim());
   const results = useQuery({
     queryKey: ["customers", term],
-    queryFn: () => api<Paginated<CustomerDto>>("/customers", { query: { search: term, pageSize: 8 } }).then((r) => r.data),
+    queryFn: () => api<Paginated<CustomerDto>>("/customers", { query: { search: term, pageSize: 10 } }).then((r) => r.data),
     enabled: can("customer.view") && term.length > 0,
   });
   const pick = (c?: CustomerDto) => {

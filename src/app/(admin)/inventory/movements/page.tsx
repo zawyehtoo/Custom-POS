@@ -12,7 +12,7 @@ import {
   type StockMovementDto,
   type StockMovementType,
 } from "@zawyehtoo/shared";
-import { EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
+import { DEFAULT_PAGE_SIZE, EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -35,6 +35,7 @@ export default function MovementsPage({ searchParams }: { searchParams: Promise<
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const reset = <T,>(set: (v: T) => void) => (v: T) => (set(v), setPage(1));
 
   const query = {
@@ -45,7 +46,7 @@ export default function MovementsPage({ searchParams }: { searchParams: Promise<
     from: from ? dayStart(from) : undefined,
     to: to ? dayStart(to, true) : undefined,
     page,
-    pageSize: 50,
+    pageSize,
   };
   const movements = useQuery({
     queryKey: ["stock-movements", query],
@@ -148,7 +149,7 @@ export default function MovementsPage({ searchParams }: { searchParams: Promise<
                   ))}
                 </TableBody>
               </Table>
-              <Pagination page={page} pageSize={movements.data.pageSize} total={movements.data.total} onPage={setPage} />
+              <Pagination page={page} pageSize={movements.data.pageSize} total={movements.data.total} onPage={setPage} onPageSize={(n) => (setPageSize(n), setPage(1))} />
             </>
           )}
         </CardContent>

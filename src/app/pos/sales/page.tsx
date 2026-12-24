@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
 import { PAYMENT_METHOD_LABELS, type Paginated, type SaleDto } from "@zawyehtoo/shared";
-import { EmptyState, ErrorState, LoadingRows } from "@/components/common";
+import { DEFAULT_PAGE_SIZE, EmptyState, ErrorState, LoadingRows, Pagination } from "@/components/common";
 import { PrintArea, printNow } from "@/components/print-area";
 import { Receipt } from "@/components/receipt";
 import { Button } from "@/components/ui/button";
@@ -18,9 +18,12 @@ import { ks, TopBar, useCurrentSession } from "../shared";
 export default function RecentSalesPage() {
   const current = useCurrentSession();
   const session = current.data;
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const sales = useQuery({
-    queryKey: ["sales", { sessionId: session?.id }],
-    queryFn: () => api<Paginated<SaleDto>>("/sales", { query: { sessionId: session!.id, pageSize: 100 } }),
+    queryKey: ["sales", { sessionId: session?.id, page, pageSize }],
+    queryFn: () => api<Paginated<SaleDto>>("/sales", { query: { sessionId: session!.id, page, pageSize } }),
+    placeholderData: keepPreviousData,
     enabled: !!session,
   });
   const [open, setOpen] = useState<SaleDto | null>(null);
@@ -40,22 +43,25 @@ export default function RecentSalesPage() {
         ) : sales.data.data.length === 0 ? (
           <EmptyState title="No sales in this session yet" />
         ) : (
-          <Card>
-            <CardContent className="grid gap-1 p-2">
-              {sales.data.data.map((s) => (
-                <button key={s.id} type="button" onClick={() => setOpen(s)} className="hover:bg-muted flex items-center justify-between gap-3 rounded-md px-3 py-3 text-left">
-                  <span>
-                    <span className="block font-medium">{s.number}</span>
-                    <span className="text-muted-foreground text-xs">
-                      {formatDateTime(s.createdAt, s.store.timezone)} · {s.items.length} item{s.items.length === 1 ? "" : "s"} ·{" "}
-                      {s.payments.map((p) => PAYMENT_METHOD_LABELS[p.method]).join(" + ")}
+          <div>
+            <Card>
+              <CardContent className="grid gap-1 p-2">
+                {sales.data.data.map((s) => (
+                  <button key={s.id} type="button" onClick={() => setOpen(s)} className="hover:bg-muted flex items-center justify-between gap-3 rounded-md px-3 py-3 text-left">
+                    <span>
+                      <span className="block font-medium">{s.number}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {formatDateTime(s.createdAt, s.store.timezone)} · {s.items.length} item{s.items.length === 1 ? "" : "s"} ·{" "}
+                        {s.payments.map((p) => PAYMENT_METHOD_LABELS[p.method]).join(" + ")}
+                      </span>
                     </span>
-                  </span>
-                  <span className="font-semibold tabular-nums">{ks(s.total)} Ks</span>
-                </button>
-              ))}
-            </CardContent>
-          </Card>
+                    <span className="font-semibold tabular-nums">{ks(s.total)} Ks</span>
+                  </button>
+                ))}
+              </CardContent>
+            </Card>
+            <Pagination page={page} pageSize={sales.data.pageSize} total={sales.data.total} onPage={setPage} onPageSize={(n) => (setPageSize(n), setPage(1))} />
+          </div>
         )}
       </div>
       {open && (

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Award, BarChart3, Building2, ClipboardClock, Contact, History, Home, KeyRound, Loader2, LogOut, Menu, Package, ReceiptText, Settings, ShieldCheck, ShoppingCart, Tags, Users, Warehouse } from "lucide-react";
+import { Award, BarChart3, Building2, ClipboardClock, Contact, History, Home, KeyRound, Loader2, LogOut, Menu, Package, ReceiptText, ScrollText, Settings, ShieldCheck, ShoppingCart, Tags, Users, Warehouse } from "lucide-react";
 import type { PermissionKey } from "@zawyehtoo/shared";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +17,7 @@ import {
 import { useAuth, useSignOut } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
-const NAV: { href: string; label: string; icon: typeof Home; permission?: PermissionKey[] }[] = [
+const NAV: { href: string; label: string; icon: typeof Home; permission?: PermissionKey[]; orgWide?: boolean }[] = [
   { href: "/", label: "Home", icon: Home },
   { href: "/pos", label: "POS", icon: ShoppingCart, permission: ["pos.access"] },
   { href: "/stores", label: "Stores", icon: Building2, permission: ["store.view"] },
@@ -32,13 +32,15 @@ const NAV: { href: string; label: string; icon: typeof Home; permission?: Permis
   { href: "/sessions", label: "Register sessions", icon: ClipboardClock, permission: ["register.view_history"] },
   { href: "/employees", label: "Employees", icon: Users, permission: ["user.view"] },
   { href: "/roles", label: "Roles", icon: ShieldCheck, permission: ["user.view", "role.manage"] },
+  // Entries span every store, so the API only serves organization-wide holders.
+  { href: "/audit-logs", label: "Audit log", icon: ScrollText, permission: ["audit.view"], orgWide: true },
   { href: "/settings", label: "Settings", icon: Settings, permission: ["organization.view", "settings.update"] },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { me, loading, can } = useAuth();
+  const { me, loading, can, canIn } = useAuth();
   const signOut = useSignOut();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -56,7 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  const items = NAV.filter((i) => !i.permission || i.permission.some(can));
+  const items = NAV.filter((i) => !i.permission || i.permission.some((p) => (i.orgWide ? canIn(p) : can(p))));
   // The longest matching link wins, so /inventory/movements doesn't also light up /inventory.
   const active = items
     .map((i) => i.href)

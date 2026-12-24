@@ -6,7 +6,7 @@ import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-quer
 import { ClipboardList, PackagePlus, Search, SlidersHorizontal } from "lucide-react";
 import type { InventoryItemDto, Paginated } from "@zawyehtoo/shared";
 import { toast } from "sonner";
-import { EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
+import { DEFAULT_PAGE_SIZE, EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,9 +26,10 @@ export default function InventoryPage({ searchParams }: { searchParams: Promise<
   const [search, setSearch] = useState("");
   const [lowStock, setLowStock] = useState(params.lowStock === "true");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const term = useDeferredValue(search.trim());
 
-  const query = { storeId, search: term, lowStock: lowStock || undefined, page, pageSize: 50 };
+  const query = { storeId, search: term, lowStock: lowStock || undefined, page, pageSize };
   const items = useQuery({
     queryKey: ["inventory", query],
     queryFn: () => api<Paginated<InventoryItemDto>>("/inventory", { query }),
@@ -144,7 +145,7 @@ export default function InventoryPage({ searchParams }: { searchParams: Promise<
                   ))}
                 </TableBody>
               </Table>
-              <Pagination page={page} pageSize={items.data.pageSize} total={items.data.total} onPage={setPage} />
+              <Pagination page={page} pageSize={items.data.pageSize} total={items.data.total} onPage={setPage} onPageSize={(n) => (setPageSize(n), setPage(1))} />
             </>
           )}
         </CardContent>

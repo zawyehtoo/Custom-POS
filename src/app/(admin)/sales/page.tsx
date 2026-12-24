@@ -5,7 +5,7 @@ import { use, useEffect, useRef, useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
 import { PAYMENT_METHOD_LABELS, PAYMENT_METHODS, type CustomerDetailDto, type Paginated, type SaleDto, type UserDto } from "@zawyehtoo/shared";
-import { EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
+import { DEFAULT_PAGE_SIZE, EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,6 +40,7 @@ export default function SalesPage({ searchParams }: { searchParams: Promise<Filt
   // Debounced search. `sent` is the last search we put in the URL, so a back/forward to a different
   // search refills the box while our own updates never overwrite what's being typed.
   const [q, setQ] = useState(params.q ?? "");
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const sent = useRef(params.q ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
@@ -76,7 +77,7 @@ export default function SalesPage({ searchParams }: { searchParams: Promise<Filt
     from: params.from ? dayStart(params.from) : undefined,
     to: params.to ? dayStart(params.to, true) : undefined,
     page,
-    pageSize: 50,
+    pageSize,
   };
   const sales = useQuery({
     queryKey: ["sales", "list", query],
@@ -176,7 +177,7 @@ export default function SalesPage({ searchParams }: { searchParams: Promise<Filt
           ) : (
             <>
               <SalesTable sales={rows} />
-              <Pagination page={page} pageSize={sales.data.pageSize} total={sales.data.total} onPage={(p) => update({ page: String(p) })} />
+              <Pagination page={page} pageSize={sales.data.pageSize} total={sales.data.total} onPage={(p) => update({ page: String(p) })} onPageSize={(n) => (setPageSize(n), update({ page: undefined }))} />
             </>
           )}
         </CardContent>

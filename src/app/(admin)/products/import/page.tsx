@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, Download, FileUp, Loader2 } from "lucide-react";
 import { MAX_IMPORT_BYTES, type ImportCommitResult, type ImportValidateResult } from "@zawyehtoo/shared";
 import { toast } from "sonner";
-import { ConfirmButton, ErrorState, Field, PageHeader } from "@/components/common";
+import { ConfirmButton, ErrorState, Field, PageHeader, Paged } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -183,63 +183,69 @@ export default function ImportPage() {
             </CardHeader>
             <CardContent className="grid gap-6">
               {result.errors.length > 0 ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-20">Row</TableHead>
-                      <TableHead className="w-36">Column</TableHead>
-                      <TableHead>Problem</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {result.errors.map((e, i) => (
-                      <TableRow key={i}>
-                        <TableCell className="tabular-nums">{e.row || "—"}</TableCell>
-                        <TableCell className="font-mono text-xs">{e.column || "—"}</TableCell>
-                        <TableCell>{e.message}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                <Paged rows={result.errors}>
+                  {(rows) => (
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-20">Row</TableHead>
+                          <TableHead className="w-36">Column</TableHead>
+                          <TableHead>Problem</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {rows.map((e, i) => (
+                          <TableRow key={i}>
+                            <TableCell className="tabular-nums">{e.row || "—"}</TableCell>
+                            <TableCell className="font-mono text-xs">{e.column || "—"}</TableCell>
+                            <TableCell>{e.message}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  )}
+                </Paged>
               ) : (
                 <>
                   <div>
                     <p className="mb-2 text-sm font-medium">Preview{result.products > result.preview.length && ` (first ${result.preview.length})`}</p>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Product</TableHead>
-                          <TableHead>Variant</TableHead>
-                          <TableHead className="hidden md:table-cell">SKU / barcode</TableHead>
-                          <TableHead className="text-right">Price</TableHead>
-                          <TableHead className="hidden text-right sm:table-cell">Opening qty</TableHead>
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {result.preview.flatMap((p) =>
-                          p.variants.map((v, i) => (
-                            <TableRow key={`${p.name}-${i}`}>
-                              <TableCell>
-                                {i === 0 && (
-                                  <>
-                                    <span className="font-medium">{p.name}</span>
-                                    {(p.category || p.brand) && (
-                                      <span className="text-muted-foreground block text-xs">{[p.category, p.brand].filter(Boolean).join(" · ")}</span>
-                                    )}
-                                  </>
-                                )}
-                              </TableCell>
-                              <TableCell>{v.name ?? "—"}</TableCell>
-                              <TableCell className="hidden font-mono text-xs md:table-cell">
-                                {[v.sku ?? "auto", v.barcode].filter(Boolean).join(" / ")}
-                              </TableCell>
-                              <TableCell className="text-right tabular-nums">{formatKs(v.price)}</TableCell>
-                              <TableCell className="hidden text-right tabular-nums sm:table-cell">{v.openingQty ?? "—"}</TableCell>
+                    <Paged rows={result.preview.flatMap((p) => p.variants.map((v, i) => ({ p, v, i })))}>
+                      {(rows) => (
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead>Product</TableHead>
+                              <TableHead>Variant</TableHead>
+                              <TableHead className="hidden md:table-cell">SKU / barcode</TableHead>
+                              <TableHead className="text-right">Price</TableHead>
+                              <TableHead className="hidden text-right sm:table-cell">Opening qty</TableHead>
                             </TableRow>
-                          )),
-                        )}
-                      </TableBody>
-                    </Table>
+                          </TableHeader>
+                          <TableBody>
+                            {rows.map(({ p, v, i }, n) => (
+                              <TableRow key={`${p.name}-${i}`}>
+                                <TableCell>
+                                  {(i === 0 || n === 0) && (
+                                    <>
+                                      <span className="font-medium">{p.name}</span>
+                                      {(p.category || p.brand) && (
+                                        <span className="text-muted-foreground block text-xs">{[p.category, p.brand].filter(Boolean).join(" · ")}</span>
+                                      )}
+                                    </>
+                                  )}
+                                </TableCell>
+                                <TableCell>{v.name ?? "—"}</TableCell>
+                                <TableCell className="hidden font-mono text-xs md:table-cell">
+                                  {[v.sku ?? "auto", v.barcode].filter(Boolean).join(" / ")}
+                                </TableCell>
+                                <TableCell className="text-right tabular-nums">{formatKs(v.price)}</TableCell>
+                                <TableCell className="hidden text-right tabular-nums sm:table-cell">{v.openingQty ?? "—"}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      )}
+                    </Paged>
                   </div>
                   <div>
                     <ConfirmButton

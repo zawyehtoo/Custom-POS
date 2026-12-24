@@ -15,6 +15,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api";
 
@@ -168,30 +169,68 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   );
 }
 
+const PAGE_SIZES = [10, 20, 50, 100];
+/** Rows a table shows until the user picks another size. */
+export const DEFAULT_PAGE_SIZE = PAGE_SIZES[0];
+
 export function Pagination({
   page,
   pageSize,
   total,
   onPage,
+  onPageSize,
 }: {
   page: number;
   pageSize: number;
   total: number;
   onPage: (page: number) => void;
+  /** Go back to page 1 here: the old page number means other rows at the new size. */
+  onPageSize: (pageSize: number) => void;
 }) {
+  // Everything fits at the smallest size, so there is nothing to choose.
+  if (total <= PAGE_SIZES[0]) return null;
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  if (pages <= 1) return null;
   return (
-    <div className="text-muted-foreground mt-4 flex items-center justify-end gap-3 text-sm">
-      <span>
-        Page {page} of {pages}
-      </span>
-      <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        Previous
-      </Button>
-      <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        Next
-      </Button>
+    <nav aria-label="Pagination" className="text-muted-foreground mt-4 flex flex-wrap items-center justify-end gap-3 text-sm">
+      <div className="mr-auto flex items-center gap-2">
+        <Select value={String(pageSize)} onValueChange={(v) => onPageSize(Number(v))}>
+          <SelectTrigger size="sm" aria-label="Rows per page">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PAGE_SIZES.map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {n} rows
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span className="tabular-nums" aria-live="polite">
+          {((page - 1) * pageSize + 1).toLocaleString("en-US")}–{Math.min(page * pageSize, total).toLocaleString("en-US")} of {total.toLocaleString("en-US")}
+        </span>
+      </div>
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          Previous
+        </Button>
+        <Button type="button" variant="outline" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+          Next
+        </Button>
+      </div>
+    </nav>
+  );
+}
+
+/** Pages rows that are already loaded; `children` renders the table for one page of them. */
+export function Paged<T>({ rows, children }: { rows: T[]; children: (shown: T[]) => React.ReactNode }) {
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  // The list can shrink under us (a search, an archive), so never sit past its last page.
+  const current = Math.min(page, Math.max(1, Math.ceil(rows.length / pageSize)));
+  return (
+    <div>
+      {children(rows.slice((current - 1) * pageSize, current * pageSize))}
+      <Pagination page={current} pageSize={pageSize} total={rows.length} onPage={setPage} onPageSize={(n) => (setPageSize(n), setPage(1))} />
     </div>
   );
 }

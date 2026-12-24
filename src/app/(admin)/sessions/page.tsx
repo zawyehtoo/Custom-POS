@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { Paginated, SessionRowDto } from "@zawyehtoo/shared";
-import { EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
+import { DEFAULT_PAGE_SIZE, EmptyState, ErrorState, LoadingRows, PageHeader, Pagination } from "@/components/common";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -20,7 +20,8 @@ export default function SessionsPage() {
   const [storeId, setStoreId] = useState("");
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
-  const query = { storeId: storeId || undefined, status: status === "all" ? undefined : status, page, pageSize: 50 };
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
+  const query = { storeId: storeId || undefined, status: status === "all" ? undefined : status, page, pageSize };
   const sessions = useQuery({
     queryKey: ["sessions", "list", query],
     queryFn: () => api<Paginated<SessionRowDto>>("/sessions", { query }),
@@ -96,7 +97,7 @@ export default function SessionsPage() {
                   ))}
                 </TableBody>
               </Table>
-              <Pagination page={page} pageSize={sessions.data.pageSize} total={sessions.data.total} onPage={setPage} />
+              <Pagination page={page} pageSize={sessions.data.pageSize} total={sessions.data.total} onPage={setPage} onPageSize={(n) => (setPageSize(n), setPage(1))} />
             </>
           )}
         </CardContent>

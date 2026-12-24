@@ -14,16 +14,7 @@ import {
 } from "@zawyehtoo/shared";
 import { toast } from "sonner";
 import { z } from "zod";
-import {
-  ConfirmButton,
-  EmptyState,
-  ErrorState,
-  Field,
-  LoadingRows,
-  PageHeader,
-  StatusBadge,
-  SubmitButton,
-} from "@/components/common";
+import { ConfirmButton, EmptyState, ErrorState, Field, LoadingRows, PageHeader, Paged, StatusBadge, SubmitButton } from "@/components/common";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -185,47 +176,51 @@ function Registers({ storeId, editable }: { storeId: string; editable: boolean }
         ) : registers.data.length === 0 ? (
           <EmptyState title="No registers yet">{editable && "Add one below to start selling."}</EmptyState>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Status</TableHead>
-                {editable && <TableHead className="sr-only">Actions</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {registers.data.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="font-medium">{r.name}</TableCell>
-                  <TableCell>
-                    <StatusBadge status={r.status} />
-                  </TableCell>
-                  {editable && (
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="icon" aria-label={`Rename ${r.name}`} onClick={() => setRenaming(r)}>
-                        <Pencil />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={r.status === "ACTIVE" ? `Archive ${r.name}` : `Restore ${r.name}`}
-                        onClick={() =>
-                          save(
-                            `/registers/${r.id}`,
-                            "PATCH",
-                            { status: r.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE" },
-                            r.status === "ACTIVE" ? "Register archived" : "Register restored",
-                          ).catch((e) => toast.error(errorMessage(e)))
-                        }
-                      >
-                        {r.status === "ACTIVE" ? <Archive /> : <ArchiveRestore />}
-                      </Button>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <Paged rows={registers.data}>
+            {(rows) => (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Status</TableHead>
+                    {editable && <TableHead className="sr-only">Actions</TableHead>}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {rows.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell className="font-medium">{r.name}</TableCell>
+                      <TableCell>
+                        <StatusBadge status={r.status} />
+                      </TableCell>
+                      {editable && (
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="icon" aria-label={`Rename ${r.name}`} onClick={() => setRenaming(r)}>
+                            <Pencil />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={r.status === "ACTIVE" ? `Archive ${r.name}` : `Restore ${r.name}`}
+                            onClick={() =>
+                              save(
+                                `/registers/${r.id}`,
+                                "PATCH",
+                                { status: r.status === "ACTIVE" ? "ARCHIVED" : "ACTIVE" },
+                                r.status === "ACTIVE" ? "Register archived" : "Register restored",
+                              ).catch((e) => toast.error(errorMessage(e)))
+                            }
+                          >
+                            {r.status === "ACTIVE" ? <Archive /> : <ArchiveRestore />}
+                          </Button>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </Paged>
         )}
 
         {editable && (
